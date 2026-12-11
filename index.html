@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>ことば◯そび</title>
+<meta name="theme-color" content="#1e5c3a">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:#123524;color:#fff;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative;background:radial-gradient(ellipse at 50% 30%,#2a7a4c,#175233 70%,#0f4028)}
+.screen{display:none;flex-direction:column;height:100%;min-height:0}
+.screen.on{display:flex}
+/* ---------- title ---------- */
+#titleScreen{overflow-y:auto;padding:18px 16px 30px;align-items:center}
+.logo{font-size:52px;font-weight:900;letter-spacing:2px;margin:14px 0 2px;color:#fff7e0;text-shadow:0 3px 0 #b96a1e,0 6px 14px rgba(0,0,0,.45)}
+.logo .maru{color:#ffd166}
+.tagline{color:#d8f3dc;font-size:14px;margin-bottom:6px}
+#playCount{color:#b7e4c7;font-size:12px;min-height:16px}
+#learnedInfo{color:#b7e4c7;font-size:12px;min-height:16px;margin-top:2px}
+.learnRow{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed #e0e0e0;font-size:15px}
+.learnRow button{border:none;background:#ffecb3;color:#6d4c00;border-radius:8px;padding:4px 12px;font-weight:700;font-size:12px}
+.footer{margin:18px 4px 8px;text-align:center;color:#d8f3dc;font-size:12px;line-height:1.9}
+.footer a{color:#ffe082;font-weight:700}
+.footer .museBox{margin-top:8px;padding:10px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(0,0,0,.18)}
+.footer code{font-size:16px;letter-spacing:2px;color:#fff}
+#copyCodeBtn{margin-left:6px;padding:2px 10px;border-radius:999px;border:none;background:#ffe082;font-weight:700;cursor:pointer}
+#soundBtn{position:fixed;top:10px;right:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:none;background:rgba(0,0,0,.35);color:#fff;font-size:20px;cursor:pointer}
+.card{background:rgba(255,255,255,.96);color:#263238;border-radius:16px;padding:14px;width:100%;margin-top:12px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.card h3{margin:0 0 10px;font-size:15px;color:#175233}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;padding:10px 4px;border:2px solid #c8e6c9;background:#f1f8e9;border-radius:10px;font-size:14px;font-weight:700;color:#33691e}
+.seg button.sel{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.rowline{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e0e0e0;font-size:14px}
+.rowline:last-child{border-bottom:none}
+.rowline small{display:block;color:#78909c;font-size:11px}
+.tgl{width:52px;height:30px;border-radius:15px;border:none;background:#cfd8dc;position:relative;flex:none;transition:.2s}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tgl.on{background:#43a047}
+.tgl.on::after{left:25px}
+.bigbtn{width:100%;padding:15px;border:none;border-radius:14px;font-size:18px;font-weight:900;margin-top:12px;background:linear-gradient(#ffb74d,#f57c00);color:#fff;box-shadow:0 4px 0 #bf6000,0 8px 16px rgba(0,0,0,.3)}
+.bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #bf6000}
+.bigbtn:disabled{opacity:.45}
+.subbtn{width:100%;padding:11px;border:2px solid #a5d6a7;border-radius:12px;font-size:15px;font-weight:700;margin-top:10px;background:#fff;color:#2e7d32}
+input[type=text]{width:100%;padding:11px;border:2px solid #c8e6c9;border-radius:10px;font-size:16px;margin-top:6px}
+.onlineRow{display:flex;gap:8px}
+.onlineRow input{flex:1;text-align:center;letter-spacing:4px;font-weight:800}
+.onlineRow button{flex:none;padding:0 16px;margin-top:6px;border:none;border-radius:10px;background:#2e7d32;color:#fff;font-weight:800;font-size:15px}
+.err{color:#c62828;font-size:13px;margin-top:8px;min-height:16px;white-space:pre-wrap}
+/* ---------- game ---------- */
+#topbar{display:flex;align-items:center;gap:6px;padding:8px 10px 4px}
+#playersBar{display:flex;gap:6px;flex:1;overflow-x:auto;padding-bottom:2px}
+.pchip{flex:none;background:rgba(0,0,0,.35);border:2px solid transparent;border-radius:12px;padding:4px 9px;font-size:12px;text-align:center;min-width:64px}
+.pchip.turn{border-color:#ffd166;background:rgba(255,209,102,.22)}
+.pchip b{display:block;font-size:13px;white-space:nowrap}
+.pchip .cnt{color:#ffe082;font-weight:800}
+#timerBox{flex:none;text-align:center;background:rgba(0,0,0,.35);border-radius:12px;padding:3px 10px;min-width:62px}
+#timerNum{font-size:20px;font-weight:900;line-height:1.05}
+#timerNum.warn{color:#ff8a80}
+#timerBarWrap{height:5px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}
+#timerBar{height:100%;background:#ffd166;width:100%}
+#themeBanner{display:none;margin:2px 10px;padding:4px 10px;background:rgba(255,209,102,.9);color:#5d4037;border-radius:10px;font-size:13px;font-weight:800;text-align:center}
+#boardWrap{flex:1;min-height:0;overflow-y:auto;padding:10px 10px 16px;position:relative}
+#board{min-height:100%;border:3px dashed rgba(255,255,255,.18);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;gap:9px;align-content:flex-start}
+#boardEmpty{color:rgba(255,255,255,.55);text-align:center;font-size:13px;padding:26px 10px;line-height:1.7}
+.wrow{display:flex;align-items:center;gap:3px;padding:5px 7px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid transparent;flex-wrap:wrap;min-height:52px;position:relative}
+.wrow.ok{border-color:rgba(129,199,132,.85)}
+.wrow.unknown{border-color:rgba(255,213,79,.9)}
+.wrow.bad{border-color:rgba(239,83,80,.95)}
+.wrow.dropTarget{background:rgba(255,209,102,.28)}
+.rowMark{flex:none;width:22px;text-align:center;font-size:15px;font-weight:900}
+.wrow.ok .rowMark{color:#a5d6a7}
+.wrow.unknown .rowMark{color:#ffd54f}
+.wrow.bad .rowMark{color:#ef9a9a}
+.rowWord{flex:none;font-size:11px;color:rgba(255,255,255,.75);margin-left:2px}
+.insertBar{width:4px;height:40px;border-radius:2px;background:#ffd166;flex:none;box-shadow:0 0 8px #ffd166}
+.tile{flex:none;width:40px;height:46px;border-radius:8px;background:linear-gradient(160deg,#ffe0b2,#ffcc80 55%,#ffb74d);color:#4e342e;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #b96a1e,0 4px 7px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
+.tile.small{font-size:17px}
+.tile.wild{background:linear-gradient(160deg,#fff3e0,#ffe082);color:#e65100}
+.tile.sel{outline:3px solid #ffd166;transform:translateY(-5px)}
+.tile.fromHand::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#2e7d32}
+#dragClone{position:fixed;z-index:99;pointer-events:none;opacity:.92;transform:rotate(-4deg) scale(1.08)}
+#log{margin:0 10px;padding:5px 10px;background:rgba(0,0,0,.32);border-radius:10px;font-size:12.5px;min-height:30px;max-height:52px;overflow-y:auto;line-height:1.45}
+#btnBar{display:flex;gap:6px;padding:7px 10px 2px;flex-wrap:wrap}
+.abtn{flex:1;min-width:62px;padding:9px 2px;border:none;border-radius:10px;background:rgba(255,255,255,.92);color:#37474f;font-size:12.5px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.abtn:disabled{opacity:.4}
+.abtn.primary{background:linear-gradient(#ffb74d,#f57c00);color:#fff;font-size:14px}
+.abtn.draw{background:#a5d6a7;color:#1b5e20}
+#rackWrap{padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
+#rackLabel{font-size:12px;color:#d8f3dc;margin:0 2px 4px;display:flex;justify-content:space-between}
+#rack{background:linear-gradient(#a1887f,#8d6e63 60%,#795548);border-radius:14px;padding:10px 8px;min-height:70px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;box-shadow:inset 0 3px 8px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.3);border:2px solid #5d4037}
+#rack.dropTarget{outline:3px solid #ffd166}
+#deckInfo{font-size:12px;color:#ffe082;font-weight:800}
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;background:rgba(6,30,18,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.overlay.on{display:flex}
+.panel{background:#fffdf5;color:#263238;border-radius:18px;padding:20px;width:100%;max-width:460px;max-height:88dvh;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.panel h2{margin:0 0 10px;color:#175233;font-size:21px;text-align:center}
+.panel p{font-size:14px;line-height:1.65}
+.panel .bigbtn{margin-top:14px}
+.panel .subbtn{margin-top:8px}
+.rulesBody{font-size:13.5px;line-height:1.75}
+.rulesBody h4{margin:14px 0 4px;color:#2e7d32}
+#coverName{font-size:30px;font-weight:900;text-align:center;color:#e65100}
+.lobbyCode{font-size:44px;font-weight:900;text-align:center;letter-spacing:8px;color:#e65100}
+.memberList{font-size:15px;line-height:1.9}
+#resultTitle{font-size:30px}
+.confetti{font-size:34px;text-align:center;letter-spacing:6px}
+@media (max-width:380px){.tile{width:36px;height:42px;font-size:20px}.logo{font-size:44px}}
+</style>
+</head>
+<body>
+<div id="app">
+<button id="soundBtn" title="音 ON/OFF">🔊</button>
+
+<!-- ===== title ===== -->
+<div class="screen on" id="titleScreen">
+  <div class="logo">ことば<span class="maru">◯</span>そび</div>
+  <div class="tagline">牌をならべて ことばづくり。場のことばを組み替えて、手牌をなくそう！</div>
+  <div id="playCount"></div>
+  <div id="learnedInfo"></div>
+
+  <div class="card">
+    <h3>あそびかた</h3>
+    <div class="seg" id="modeSeg">
+      <button data-mode="cpu" class="sel">🤖 CPU対戦</button>
+      <button data-mode="local">👨‍👩‍👧 同じスマホ</button>
+      <button data-mode="online">🌐 オンライン</button>
+    </div>
+    <div id="cpuOpts">
+      <div class="rowline"><span>CPUの人数</span>
+        <span class="seg" id="cpuCountSeg" style="min-width:170px">
+          <button data-n="1" class="sel">1人</button><button data-n="2">2人</button><button data-n="3">3人</button>
+        </span></div>
+      <div class="rowline"><span>CPUの強さ</span>
+        <span class="seg" id="cpuLevelSeg" style="min-width:220px">
+          <button data-lv="easy">かんたん</button><button data-lv="normal" class="sel">ふつう</button><button data-lv="hard">むつかしい</button>
+        </span></div>
+    </div>
+    <div id="localOpts" style="display:none">
+      <div class="rowline"><span>人数</span>
+        <span class="seg" id="localCountSeg" style="min-width:220px">
+          <button data-n="2" class="sel">2人</button><button data-n="3">3人</button><button data-n="4">4人</button>
+        </span></div>
+    </div>
+    <div id="onlineOpts" style="display:none">
+      <label style="font-size:13px;font-weight:700">なまえ</label>
+      <input type="text" id="myName" maxlength="10" placeholder="なまえを入れてね">
+      <button class="bigbtn" id="createRoomBtn">部屋を作る（3桁コード）</button>
+      <div class="onlineRow">
+        <input type="text" id="joinCode" inputmode="numeric" maxlength="3" placeholder="123">
+        <button id="joinRoomBtn">部屋に入る</button>
+      </div>
+      <div class="err" id="onlineErr"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>ルール設定</h3>
+    <div class="rowline"><span>最後は2文字以上出して上がる<small>1枚だけ残しては上がれません</small></span><button class="tgl on" id="optLastTwo"></button></div>
+    <div class="rowline"><span>5枚以上のことばで相手に1枚追加<small>新規に作ったとき、他の全員が山から1枚</small></span><button class="tgl" id="optFive"></button></div>
+    <div class="rowline"><span>テーマサイコロ<small>テーマのことばで他の全員が山から1枚</small></span><button class="tgl" id="optTheme"></button></div>
+    <div class="rowline"><span>持ち時間1分<small>時間切れのことばは手牌に引き取ります</small></span><button class="tgl on" id="optTimer"></button></div>
+  </div>
+
+  <button class="bigbtn" id="startBtn">▶ ゲームスタート</button>
+  <button class="subbtn" id="rulesBtn">📘 遊び方・ルール</button>
+  <button class="subbtn" id="learnedBtn">📖 学習したことば</button>
+  <div class="footer">
+    制作：R-TOY（梅田龍一）　<a href="mailto:november11@muse.ai?subject=%E3%81%93%E3%81%A8%E3%81%B0%E2%97%AF%E3%81%9D%E3%81%B3%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">✉️ お問い合わせ</a>
+    <div class="museBox">このゲームは <b>Muse</b> で作りました。あなたも作ってみませんか？<br>
+    <a href="https://muse.ai" target="_blank" rel="noopener">Museを始める</a>　招待コード <code id="inviteCode">QAKRNR</code><button id="copyCodeBtn">コピー</button><br>
+    <small>アプリの設定 ＞ Redeem token に入力（加入後48時間以内）</small></div>
+  </div>
+</div>
+
+<!-- ===== game ===== -->
+<div class="screen" id="gameScreen">
+  <div id="topbar">
+    <div id="playersBar"></div>
+    <div id="timerBox"><div id="timerNum">--</div><div id="timerBarWrap"><div id="timerBar"></div></div></div>
+  </div>
+  <div id="themeBanner"></div>
+  <div id="boardWrap"><div id="board"></div></div>
+  <div id="log"></div>
+  <div id="btnBar">
+    <button class="abtn" id="arrangeBtn">🧹 盤面整理</button>
+    <button class="abtn" id="sortHandBtn">あ→ん 手牌整理</button>
+    <button class="abtn" id="hintBtn">💡 ヒント</button>
+    <button class="abtn draw" id="drawBtn">🂠 山から引く</button>
+    <button class="abtn" id="passBtn" style="display:none">パス</button>
+    <button class="abtn primary" id="confirmBtn">✔ ターン終了</button>
+  </div>
+  <div id="rackWrap">
+    <div id="rackLabel"><span id="rackWho">手牌</span><span id="deckInfo"></span></div>
+    <div id="rack"></div>
+  </div>
+</div>
+</div>
+
+<!-- cover (pass & play) -->
+<div class="overlay" id="coverOverlay"><div class="panel">
+  <p style="text-align:center">スマホを渡してください</p>
+  <div id="coverName"></div>
+  <p style="text-align:center">の番です。準備ができたら押してね。</p>
+  <button class="bigbtn" id="coverOkBtn">手牌を見る</button>
+</div></div>
+
+<!-- approval -->
+<div class="overlay" id="approvalOverlay"><div class="panel">
+  <h2>ことばの確認</h2>
+  <p id="approvalText"></p>
+  <button class="bigbtn" id="approveOkBtn">👍 ことばとして認める</button>
+  <button class="subbtn" id="approveNgBtn">🙅 認めない（直してもらう）</button>
+</div></div>
+
+<!-- hint / message -->
+<div class="overlay" id="msgOverlay"><div class="panel">
+  <h2 id="msgTitle">ヒント</h2>
+  <p id="msgText" style="white-space:pre-wrap"></p>
+  <button class="bigbtn" id="msgOkBtn">とじる</button>
+</div></div>
+
+<!-- lobby -->
+<div class="overlay" id="lobbyOverlay"><div class="panel">
+  <h2>オンライン部屋</h2>
+  <div class="lobbyCode" id="lobbyCode">---</div>
+  <p style="text-align:center;font-size:13px">この3桁コードを友だちに教えてね<br><span id="inviteLink" style="word-break:break-all;color:#2e7d32"></span></p>
+  <div class="memberList" id="memberList"></div>
+  <button class="bigbtn" id="lobbyStartBtn">▶ ゲームスタート</button>
+  <button class="subbtn" id="lobbyLeaveBtn">部屋を出る</button>
+  <div class="err" id="lobbyErr"></div>
+</div></div>
+
+<!-- result -->
+<div class="overlay" id="resultOverlay"><div class="panel">
+  <div class="confetti">🎉🏆🎉</div>
+  <h2 id="resultTitle"></h2>
+  <p id="resultText" style="text-align:center;white-space:pre-wrap"></p>
+  <button class="bigbtn" id="againBtn">もう一度あそぶ</button>
+  <button class="subbtn" id="toTitleBtn">タイトルへ戻る</button>
+</div></div>
+
+<!-- learned words -->
+<div class="overlay" id="learnedOverlay"><div class="panel">
+  <h2>📖 学習したことば</h2>
+  <p id="learnedNote" style="font-size:13px"></p>
+  <div id="learnedList"></div>
+  <button class="bigbtn" id="learnedCloseBtn">とじる</button>
+</div></div>
+
+<!-- rules -->
+<div class="overlay" id="rulesOverlay"><div class="panel">
+  <h2>📘 遊び方</h2>
+  <div class="rulesBody">
+    <h4>牌と準備</h4>
+    あ〜ん・゛・゜・ーは各2個、小さいゃ・ゅ・ょ・っは各1個、なんでも使える伏せ字「◯」が2個、全部で104個。スタートの手牌は人数で変わります（2人＝8枚、3人＝7枚、4人＝6枚）。残りは山です。
+    「がっこう」は「か・゛・っ・こ・う」の5枚で作ります。◯は文字1つの代わり（゛゜ー小さい文字の代わりも可）ですが、1つのことばに1つまで。1文字のことばは作れません。
+    <h4>自分の番</h4>
+    手牌からことばを作って場に出します（何文字でもOK）。場のことばを自由に組み替えてもかまいません。例えば「さかな」から「か」を抜いて「さな」…とはならないので、抜いた後も全部ことばになっている必要があります。
+    出せないときは山から1枚引きます。引いた牌でことばができればすぐ出せます。出せなければパスです。
+    <h4>操作</h4>
+    牌をドラッグして、行の好きな位置・空きスペース（新しい行）・手牌ラックへ動かせます。タップで牌を選んで、置きたい場所をタップしてもOK。
+    行の色は判定です：<b style="color:#2e7d32">緑✓＝ことば成立</b>、<b style="color:#f9a825">黄？＝辞書にないことば</b>（相手が認めればOK）、<b style="color:#c62828">赤＝不成立</b>。
+    認められた辞書にないことばは学習して、次からは緑✓になります。対人・オンラインで相手が認めたことばは「みんなの辞書」にも登録され、他の人のゲームでも使えるようになります（CPU戦の自己申告は自分の端末だけの学習です）。学習したことばはタイトル画面の「📖 学習したことば」から確認・削除できます。
+    「戻す」ボタンはありません。アレンジは自動で無かったことにはできないので、時間切れのときはことばにならなかった牌を全部手牌に引き取ります。場にあった牌を手牌に取り込んだままターンは終われません。
+    <h4>持ち時間</h4>
+    1人1分（設定でOFF可）。時間切れのとき、成立している行は場に残り、ことばにならなかった牌は手牌に引き取ります。
+    <h4>勝ち</h4>
+    手牌を全部なくした人の勝ち。山が尽きて誰も出せなくなったら、手牌が一番少ない人の勝ちです。
+    <h4>任意ルール</h4>
+    ・最後は2文字以上を手牌から出して上がる<br>
+    ・5枚以上のことばを新規に作ると、他の全員が山から1枚追加<br>
+    ・テーマサイコロ：テーマ（どうぶつ・たべもの・いろ・しょくぶつ・こんちゅう）のことばを新規に作ると、他の全員が山から1枚追加
+  </div>
+  <button class="bigbtn" id="rulesCloseBtn">とじる</button>
+</div></div>
+
+<script>
+"use strict";
+/* ================= 辞書（日常語・ひらがな読み） ================= */
+const DICT_SRC = `
+いぬ ねこ うま うし ぶた ひつじ やぎ とり にわとり あひる かも はと からす すずめ つばめ ふくろう わし たか ぺんぎん
+さかな たい さば あじ いわし さんま まぐろ かつお さけ ます こい ふな どじょう うなぎ あなご たこ いか えび かに かい あさり しじみ はまぐり かき ほたて くらげ ひとで うに なまこ かめ へび とかげ かえる さんしょううお
+ぞう きりん しまうま らいおん とら ひょう ちーたー くま ぱんだ こあら かんがるー さる ごりら ちんぱんじー おらんうーたん しか いのしし たぬき きつね おおかみ りす うさぎ ねずみ はむすたー もぐら こうもり いるか くじら あざらし らっこ かば さい わに かめれおん いぐあな
+むし ちょう ちょうちょ が とんぼ せみ ばった こおろぎ すずむし かまきり かぶとむし くわがた てんとうむし はち あり くも かたつむり なめくじ みみず だんごむし ほたる かげろう あめんぼ みずすまし げんごろう たがめ ふなむし わらじむし けむし あおむし さなぎ いもむし はえ か ごきぶり しろあり のみ だに
+はな さくら うめ もも なし りんご みかん れもん ぶどう いちご めろん すいか かき くり びわ いちじく ざくろ かりん すもも あんず きうい ばなな ぱいなっぷる まんごー ぱぱいや
+き まつ すぎ ひのき けやき かえで いちょう ぽぷら やなぎ たけ ささ うめのき もものき さくらのき つばき さざんか あじさい ひまわり たんぽぽ すみれ れんげ しろつめくさ あさがお ひるがお ゆうがお ききょう りんどう なでしこ こすもす ちゅーりっぷ ばら ゆり あやめ しょうぶ かきつばた すいせん ひやしんす らべんだー まーがれっと ぱんじー びおら 
+やさい だいこん にんじん じゃがいも さつまいも さといも ながいも ごぼう れんこん たまねぎ ねぎ わけぎ にら にんにく しょうが きゃべつ はくさい ほうれんそう こまつな ちんげんさい れたす きゅうり なす とまと ぴーまん ぱぷりか かぼちゃ とうもろこし えだまめ そらまめ えんどう いんげん おくら ごーや へちま ゆうがお ふき わらび ぜんまい たけのこ しいたけ えのき しめじ まいたけ えりんぎ なめこ きくらげ もやし かいわれ だいず あずき らっかせい ごま
+ごはん おにぎり おかゆ もち ぱん うどん そば らーめん そうめん ひやむぎ ぱすた すぱげてぃ ぴざ はんばーがー かれー しちゅー すーぷ みそしる すましじる とんじる けんちんじる ぞうに おでん なべ すきやき しゃぶしゃぶ てんぷら からあげ とんかつ  えびふらい はんばーぐ おむらいす おむれつ めだまやき たまごやき ちゃーはん やきそば おこのみやき たこやき ぎょうざ しゅうまい はるまき わんたん すし さしみ てまきずし いなりずし ちらしずし
+にく ぎゅうにく ぶたにく とりにく ひきにく べーこん はむ ういんなー そーせーじ さらみ ちーず ばたー まーがりん よーぐると ぎゅうにゅう とうにゅう たまご とうふ なっとう あぶらあげ がんもどき こんにゃく しらたき はるさめ わかめ こんぶ のり ひじき もずく めかぶ
+おかし あめ ちょこれーと くっきー びすけっと けーき ぷりん ぜりー あいすくりーむ かすてら どらやき たいやき だんご まんじゅう ようかん せんべい あられ かきぴー ぽてとちっぷす ぐみ らむね かるぴす
+のみもの おちゃ こうちゃ こーひー ここあ じゅーす さいだー こーら びーる わいん さけ しょうちゅう ういすきー みず おゆ こおり
+あじ あまい からい しょっぱい すっぱい にがい うまい おいしい まずい こい うすい あつい つめたい ぬるい
+いろ あか あお きいろ みどり しろ くろ ちゃいろ むらさき ぴんく おれんじ はいいろ ぎんいろ きんいろ みずいろ こんいろ べーじゅ あいいろ ももいろ ふじいろ さくらいろ やまぶきいろ うぐいすいろ
+そら くも あめ ゆき かぜ かみなり いなずま にじ たいよう つき ほし うちゅう ちきゅう たいようけい ぎんが りゅうせい すいせい きんせい かせい もくせい どせい てんのうせい かいおうせい
+うみ かわ いけ みずうみ たき いずみ いど しま はんとう みさき わん かいきょう ゆきやま やま たに おか はら のはら もり はやし すなはま いわ いし すな つち どろ ねんど
+てんき はれ くもり あめふり ゆきふり あらし たいふう つゆ きり しも あられ ひょう つらら こおりつく さむい あつい すずしい あたたかい むしあつい
+きせつ はる なつ あき ふゆ しょか ばんか しょしゅう ばんしゅう しょとう げんとう
+あさ ひる よる ゆうがた まよなか あけがた ゆうべ こんばん あした きのう きょう あさって おととい らいしゅう こんしゅう せんしゅう らいげつ こんげつ せんげつ らいねん ことし きょねん まいにち まいあさ まいばん まいしゅう まいつき まいとし
+じかん ふん びょう じ こく とき ひるま よなか ごぜん ごご ゆうしょく ちょうしょく ちゅうしょく きゅうしょく おやつ
+からだ あたま かお め みみ はな くち は した くちびる あご ほほ ひたい まゆげ まつげ はなのあな くび かた うで ひじ て ゆび つめ むね せなか こし おなか へそ おしり あし ひざ ふくらはぎ かかと つまさき ほね きんにく けつえき しんぞう はい い ちょう かんぞう じんぞう のう しんけい ひふ かみのけ ひげ
+びょうき かぜをひく ねつ せき はなみず くしゃみ いたい かゆい きもちわるい めまい はきけ げり べんぴ けが きず あざ やけど こっせつ ねんざ ちゅうしゃ くすり びょういん いしゃ かんごし はいしゃ やっきょく
+いえ へや げんかん ろうか かいだん だいどころ ふろ といれ せんめんじょ りびんぐ しんしつ こどもべや おしいれ ものおき べらんだ にわ へい もん やね かべ ゆか てんじょう まど どあ とびら ふすま しょうじ たたみ じゅうたん かーぺっと
+かぐ つくえ いす そふぁ べっど ふとん まくら もうふ かけぶとん しーつ たんす ほんだな しょっきだな れいぞうこ せんたくき かんそうき そうじき でんしれんじ すいはんき とーすたー でんきぽっと こんろ れんじ ふーど えあこん せんぷうき すとーぶ ひーたー こたつ でんき しょうめい かーてん ぶらいんど
+どうぐ はさみ かたな ほうちょう まないた おたま しゃもじ さいばし はし すぷーん ふぉーく ないふ さら ちゃわん わん こっぷ ぐらす きゅうす やかん なべ ふらいぱん ぼーる ざる あみ ふきん たおる てぬぐい ぞうきん ほうき ちりとり もっぷ ばけつ せんざい せっけん しゃんぷー りんす はぶらし はみがき こっぷ
+ぶんぼうぐ えんぴつ ぺん ぼーるぺん ふで すみ けしごむ じょうぎ さんかくじょうぎ ぶんどき こんぱす のーと きょうかしょ じしょ ずかん えほん まんが しょうせつ しんぶん ざっし てがみ はがき きって ふうとう のり はさみ せろはん てーぷ ほっちきす くりっぷ かみ おりがみ いろえんぴつ くれよん えのぐ ふでばこ らんどせる かばん りゅっく さいふ
+ふく しゃつ てぃーしゃつ ぶらうす せーたー かーでぃがん こーと じゃけっと ずぼん すかーと わんぴーす どれす きもの ゆかた はかま はおり したぎ ぱじゃま くつした すとっきんぐ てぶくろ ぼうし まふらー すかーふ ねくたい べると くつ すにーかー さんだる ぶーつ ながぐつ げた ぞうり うわばき めがね さんぐらす とけい ゆびわ ねっくれす いやりんぐ うでわ かばん さいふ はんかち
+まち むら しま けん し く ちょう そん えき くうこう みなと どうろ みち はし こうさてん しんごう おうだんほどう ほどう しゃどう こうえん ひろば じんじゃ てら きょうかい びょういん ぎんこう ゆうびんきょく こうばん しょうぼうしょ しやくしょ としょかん はくぶつかん びじゅつかん すいぞくかん どうぶつえん しょくぶつえん ゆうえんち えいがかん げきじょう たいいくかん ぷーる おんせん りょかん ほてる みせ すーぱー こんびに ぱんや はなや ほんや くすりや さかなや にくや やおや さかや そばや らーめんや すしや いざかや れすとらん かふぇ きっさてん
+のりもの くるま でんしゃ ちかてつ しんかんせん ばす たくしー とらっく ばいく じてんしゃ ふね よっと かぬー ひこうき へりこぷたー ろけっと きゅうきゅうしゃ しょうぼうしゃ ぱとかー ごみしゅうしゅうしゃ ゆうびんしゃ
+がっこう ようちえん ほいくえん しょうがっこう ちゅうがっこう こうこう だいがく せんせい せいと がくせい きょうしつ こうてい たいいくかん ぷーる としょしつ りかしつ おんがくしつ びじゅつしつ かていかしつ ほけんしつ しょくいんしつ こうちょうしつ じゅぎょう べんきょう しゅくだい しけん てすと せいせき そつぎょう にゅうがく しゅうがく りょこう えんそく うんどうかい ぶんかさい はっぴょうかい
+かもく こくご さんすう りか しゃかい えいご おんがく びじゅつ たいいく かていか どうとく れきし ちり すうがく ぶつり かがく せいぶつ ちがく ぶんがく てつがく けいざい ほうりつ いがく
+しごと かいしゃいん かいしゃいん てんいん うんてんしゅ りょうりにん さかなやさん ぱんやさん はなやさん せんせい いしゃ かんごし やくざいし べんごし けいさつかん しょうぼうし こうむいん のうか ぎょか だいく かんとく せんしゅ かしゅ はいゆう さっか がか さっきょくか しきしゃ
+かぞく おとうさん おかあさん おじいさん おばあさん おにいさん おねえさん おとうと いもうと こども あかちゃん おじさん おばさん いとこ まご ふうふ りょうしん きょうだい しまい しんせき かぞく
+ひと おとこ おんな おとこのこ おんなのこ わかもの としより おとな こども ともだち なかま あいて みんな だれか じぶん あなた わたし ぼく おれ かれ かのじょ
+あそび おにごっこ かくれんぼ なわとび てつぼう ぶらんこ すべりだい じゃんぐるじむ すなば こま たこあげ かるた とらんぷ はなふだ しょうぎ いご おせろ すごろく ぱずる ぶろっく つみき ねんど おりがみ あやとり けんだま おはじき びーだま めんこ べーごま
+すぽーつ やきゅう さっかー てにす ばすけっとぼーる ばれーぼーる たっきゅう ばどみんとん ごるふ すいえい りくじょう たいそう じゅうどう けんどう きゅうどう すもう あいきどう からて ぼくしんぐ れすりんぐ すきー すのーぼーど すけーと さーふぃん つり とざん はいきんぐ きゃんぷ さいくりんぐ らんにんぐ まらそん
+おんがく うた きょく めろでぃ りずむ ぴあの ぎたー ばいおりん ふるーと らっぱ たいこ どらむ しゃみせん こと たいしょうごと はーもにか おるがん えれくとーん かんげんがく ごうしょう どくしょう がっしょう えんそう はっぴょう
+え さしえ しゃしん えいが どらま あにめ まんが しょうせつ し しゅう ものがたり むかしばなし でんせつ しんわ れきし ぶんか げいじゅつ ぶんがく えんげき ばれえ おぺら みゅーじかる
+かんじょう うれしい かなしい たのしい つらい くるしい さみしい こわい おそろしい びっくり はずかしい くやしい うらやましい なつかしい こいしい あいしい かわいい かっこいい すてき りっぱ すごい たいへん らく ひま いそがしい つかれる ねむい おなかすいた のどかわいた
+けいようし おおきい ちいさい たかい ひくい ながい みじかい ふとい ほそい あつい うすい おもい かるい かたい やわらかい つよい よわい はやい おそい ちかい とおい ひろい せまい あかるい くらい あたらしい ふるい わかい おいしい まずい あまい からい すっぱい にがい しょっぱい まるい しかくい さんかくい ほそながい たいら でこぼこ つるつる ざらざら ふわふわ かちかち べたべた さらさら
+うごき あるく はしる とぶ はねる おどる うたう わらう なく おこる よろこぶ かなしむ かんがえる おぼえる わすれる しる わかる きく はなす よむ かく みる きく かぐ あじわう さわる つかむ もつ おく とる あげる もらう かす かりる かう うる つくる こわす なおす あらう そうじする りょうりする たべる のむ ねる おきる はたらく あそぶ べんきょうする おしえる ならう れんしゅうする
+どうし いく くる かえる でかける つく でる はいる のぼる おりる わたる とおる まがる とまる うごく ゆれる まわる ころがる すべる おちる あがる さがる ふえる へる かわる かえる はじまる おわる つづく やめる とめる ひらく しめる あける あく しまる つける けす てらす なる ひびく
+せいかつ おきる ねる たべる のむ あらう みがく きがえる したくする でかける かえる はたらく やすむ あそぶ べんきょうする かいものする りょうりする そうじする せんたくする かたづける すてる ひろう なくす みつける さがす あつめる ならべる つむ くずす まぜる わける くばる もらう あげる かえす かりる かす たのむ ことわる さそう あう あいさつする れんらくする でんわする めーるする
+かんがえ かんがえる おもう しんじる うたがう きめる えらぶ くらべる しらべる ためす たしかめる きづく おぼえる わすれる わかる しる おしえる ならう まちがえる なおす こたえる きく たずねる はなす つたえる せつめいする しょうかいする あんないする てつだう たすける まもる せめる たたかう かつ まける きょうそうする きょうりょくする
+しぜん さく ちる みのる そだつ かれる ぬれる かわく こおる とける もえる きえる ひかる てる ふる つもる ながれる わく しみる
+かず いち に さん し ご ろく なな はち きゅう じゅう ひゃく せん まん おく すうじ かず ばんごう じゅんばん いちばん さいご さいしょ つぎ まえ あと うえ した みぎ ひだり まえ うしろ なか そと となり あいだ むこう こちら そちら あちら どこ ここ そこ あそこ
+ほうこう きた みなみ ひがし にし ほくとう ほくせい なんとう なんせい じょうげ さゆう ぜんご
+あめあがり ゆきどけ はなびより こうよう しんりょく わかば おちば かれは つゆあけ つゆいり さむさ あつさ すずしさ あたたかさ
+まつり まつり はなび ぼんおどり なつまつり あきまつり はるまつり ゆきまつり ひなまつり たなばた おぼん おしょうがつ くりすます はろうぃん ばれんたいん ほわいとたんじょうび きねんび けっこんしき そつぎょうしき にゅうがくしき
+でんとう きもの ゆかた はかま げた ぞうり せんす うちわ ふろしき てぬぐい だるま まねきねこ こいのぼり かぶと ひなにんぎょう かがみもち しめなわ かどまつ せつぶん まめまき おに
+ うどんや そばや らーめんや すしや てんぷらや とんかつや やきにく しゃぶしゃぶ すきやき おでん なべもの みそにこみ にもの やきもの あげもの いためもの むしもの あえもの つけもの すのもの さらだ さらだ すーぷ ぽたーじゅ
+ ほうれんそう しゅんぎく みずな みつば せり なずな ごぎょう はこべら ほとけのざ すずな すずしろ ななくさ ななくさ
+ さくらんぼ ぶどう なし りんご みかん いよかん はっさく ぽんかん でこぽん すだち かぼす ゆず だいだい なつみかん きんかん
+ ぶり はまち いなだ わらさ ひらめ かれい たら ほっけ あゆ やまめ いわな にじます ふぐ あんこう どじょう うなぎ あなご はも きす めばる かさご あいなめ そい
+ すずめ つばめ うぐいす めじろ ひよどり むくどり からす はと きじ やまどり うずら あひる かも がちょう はくちょう ぺんぎん ふらみんご だちょう くじゃく おうむ いんこ かなりあ ぶんちょう
+ かぶとむし くわがた てんとうむし かみきりむし たまむし こがねむし ぞうむし はんみょう おさむし ごみむし みずすまし あめんぼ げんごろう たがめ たいこうち こおいむし
+ あじさい ひまわり あさがお すみれ たんぽぽ れんげ しろつめくさ あかつめくさ あかつめくさ のぎく よめな ははこぐさ ちちこぐさ へらおおばこ おおばこ ぎしぎし すいば
+ まつ すぎ ひのき もみ つが あかまつ くろまつ ごようまつ からまつ えぞまつ とどまつ
+ きつね たぬき むじな あなぐま いたち おこじょ てん みんく かわうそ らっこ あざらし あしか おっとせい せいうち いるか くじら しゃち まっこうくじら ざとうくじら
+ しょうてんがい あーけーど あーけーど さかみち かいだん さか こうさてん しんごうき よこだんほどう おうだんほどう ほどうきょう ちかどう ちかてつ えきまえ ばすてい たくしーのりば ちゅうしゃじょう じてんしゃおきば
+ げんかん ろうか かいだん おどりば べらんだ てらす にわ へい もん かど すみ すきま ゆかした やねうら おしいれ ものいれ くろーぜっと くろーぜっと
+ かなづち のこぎり どらいばー ぺんち れんち ねじ くぎ ぼると なっと わっしゃー どりる やすり かんな のみ きり はさみ かたな ほうちょう まないた まないた まないた
+ きょうしつ こうてい たいいくかん ぷーる としょしつ りかしつ おんがくしつ びじゅつしつ かていかしつ ほけんしつ しょくいんしつ こうちょうしつ じむしつ げんかん くつばこ ろっかー
+ せんせい いしゃ かんごし やくざいし べんごし けいさつかん しょうぼうし こうむいん のうか ぎょか だいく かんとく せんしゅ かしゅ はいゆう さっか がか さっきょくか しきしゃ うんてんしゅ てんいん りょうりにん
+ あたま かお め みみ はな くち は した くちびる あご ほほ ひたい まゆげ まつげ くび かた うで ひじ て ゆび つめ むね せなか こし おなか へそ おしり あし ひざ ふくらはぎ かかと つまさき
+ うれしい かなしい たのしい つらい くるしい さみしい こわい おそろしい はずかしい くやしい うらやましい なつかしい こいしい あいしい かわいい かっこいい すてき りっぱ すごい
+ おにごっこ かくれんぼ なわとび てつぼう ぶらんこ すべりだい じゃんぐるじむ すなば こま たこあげ かるた とらんぷ はなふだ しょうぎ いご おせろ すごろく ぱずる ぶろっく つみき
+ やきゅう さっかー てにす ばすけっとぼーる ばれーぼーる たっきゅう ばどみんとん ごるふ すいえい りくじょう たいそう じゅうどう けんどう きゅうどう すもう あいきどう からて ぼくしんぐ
+ うた きょく めろでぃ りずむ ぴあの ぎたー ばいおりん ふるーと らっぱ たいこ どらむ しゃみせん こと はーもにか おるがん
+ さしえ しゃしん えいが どらま あにめ まんが しょうせつ し ものがたり むかしばなし でんせつ しんわ れきし ぶんか げいじゅつ
+あいがも あいさつ あいする あいろん あおだいしょう あかり あきやすみ あさごはん あさつゆ あさやけ あしながばち あせび あだぷたー あぷり
+あぷりけーしょん あめやどり あらためる あらわす あらわれる あわせる あんざん あんどん いかす いきぎれ いきる いける いざなう いしがめ
+いたみどめ いたむ いたわる いちじていし いとう いどむ いなす いなびかり いのる いばる いぶかる いましめる いやほん いろり
+いわば いんたーねっと うかぶ うかべる うかる うけとる うける うごかす うしなう うすめる うつす うつる うなずく うばう
+うまれる うみがめ うめる うらがえす うらぎる うらぐち うれる うんてんし えがく えきいん えきちょう えこばっぐ えま えんがわ
+おいかける おいわい おうえん おうふく おおあめ おおく おかえり おかね おきあがる おきにいり おくりもの おくる おくれる おこす
+おこなう おさえる おさめる おしだす おしゃべり おしゃれ おじや おちつく おつり おてつだい おてら おとす おとずれる おとろえる
+おねがい おねだり おふだ おべんとう おぼんやすみ おまいり おまもり おみくじ おむすび かいさつぐち かいそく かいもの かいものぶくろ かかえる
+かかる かかわる かぎる かくす かくれる かけざん かけそば かける かこむ かさねる かざる かざん かしこまる かしのき
+かじる かすめる かせぐ かぜぐすり かぞえる かたかな かたこり かたまる かたむく かたむける かたる かちぬく かってぐち かつぐ
+かなう かなえる かねる かばう かぶせる かぶる かまう かまえる かまど かみきる かみつく かみぶくろ かむ かめら
+かめん かもす かもつれっしゃ かや かよう かようび からかう からむ からめる かる かるがも かれーうどん かわいがる かわす
+かんしゃ かんしん かんじ かんじる かんどう かんにん かんぱい かんぽうやく がくねん がけ がっきゅう がま きかんしゃ きこえる
+きざむ きし きしめん きしゃ きじばと きずつく きずつける きたえる きたる きっぷ きつねうどん きづける きにいる きにする
+きまる きもち きもちいい きゅうこう きゅうじつ きょういく きょういん きょうし きりぎりす きんぎょそう きんようび きーぼーど ぎょうぎ ぎょうれつ
+ぎょぎょう くさがめ くすのき くぬぎ くまで くまばち くるまいす けいこうとう けいさん けっせき けんこう けんさ けんしん けーぶる
+げつようび げんかんさき こいぬ こうか こうし こさめ こぜに こねこ こひつじ こぶた こやぎ ごーるでんうぃーく さいせい さかえる
+さかき さがり さくひん さくぶん さくらもち さけぶ さける ささえる ささのは ささやく さしあげる さしだす さしひく さす
+さだめる さっきょく さっそく さっぱり さつ さつき さて さとる さびしい さます さまたげる さまよう さむけ さめる
+さらう さらす さわぐ さわやか さんか さんぎょう さんこう さんざん さんせい さんち さんどう さんにん さんぽ さんみ
+さんよう ざしき ざるそば しかく しぐれ しっち しつけ しのだけ しはつ しまへび しゃくなげ しゃくやく しゃしょう しゅうてん
+しゅうまつ しゅくじつ しゅっせき しょうすう しょうどく しらかば じょうろ じんじゃさん すいとん すいようび すいれん すき すききらい すきゃなー
+すこっぷ すすき すっぽん すぴーかー すまほ すまーとふぉん ずけい せいれつ せかい せかいじゅう せかいちず せかいてき せきがえ せんぞ
+せんたくかご せんたくもの せんろ せーる そうげん そうたい そせん そふとうぇあ ぞうすい たいいん たいれつ たきぎ たしざん たちくらみ
+たにがわ たぬきそば たのしみ たのしむ たぶれっと たらい たんにん たんぼ だんぼーる だんらく ちから ちからもち ちこく ちゃづけ
+ちゃねる ちゃのま ちゃんぽん ちゃーじゃー ちゅうしゃけん ちょうちん ちりょう つういん つつじ つつみ つよさ つりせん つるはし ていか
+ていきけん ていし ていしゃえき てすり てつどう てつどういん てれび てれびばんぐみ てんきよほう でじたるかめら でんきゅう とくばい とっきゅう どうき
+どうくつ どようび ながあめ ながれぼし なたね なつやすみ なのはな なら なわ なんてん にちようび にほん にほんご にほんしゅ
+にほんじん にゅういん ぬの ぬま ぬりぐすり ねこじゃらし ねこぜ ねだん ねふだ ねんまつねんし のうぎょう のみぐすり のりかえる のりこえる
+のりこむ のりだす のりば のーとぱそこん はか はこ はす はたき はたけ はなづまり はぶ はまべ はやおくり はるやすみ
+はーどでぃすく ばすのりば ばってりー ばんごはん ばんそうこう ばーげん ぱそこん ひかり ひかりかがやく ひかりごけ ひきざん ひしゃく ひっさん ひでり
+ひな ひなげし ひばち ひも ひやしちゅうか ひよこ ひらがな ひるごはん びでお びでおかめら びにーるぶくろ びーふん ふくろ ふじ
+ふつうれっしゃ ふみきり ふゆまつり ふゆもの ふゆやすみ ぶな ぶるーとぅーす ぶんしょう ぶんすう ぷりんたー へいじつ へっどほん べんとうばこ ほうそうし
+ほうたい ほうとう ほしぞら ほとけ ほーむ ぼくじょう ぼたん ぼん まいく まうす まき まきもどし まだけ まつばづえ
+まどぎわ まむし まんげつ みかづき みつばち むくのき むしば めぐすり めもりー もくようび ものほし もりそば やきうどん やまかがし
+やまみち ゆうごはん ゆうやけ ゆきだるま ようがん ようつう よぼう らじお らん らんぷ りもこん れいぎ れいとうこ れいはい
+れいめん れしーと れじ れんきゅう ろうきん ろうそく ろくが ろーまじ わいふぁい わきみず わくちん わりざん わりびき
+`;
+const THEMES = {
+  "どうぶつ":"いぬ ねこ うま うし ぶた ひつじ やぎ ぞう きりん しまうま らいおん とら くま ぱんだ こあら さる しか いのしし たぬき きつね おおかみ りす うさぎ ねずみ もぐら こうもり いるか くじら かば さい わに かめ へび かえる".split(" "),
+  "たべもの":"ごはん おにぎり もち ぱん うどん そば らーめん ぱすた ぴざ かれー すーぷ みそしる おでん なべ てんぷら からあげ とんかつ はんばーぐ おむらいす ぎょうざ すし さしみ けーき ぷりん だんご せんべい あめ ちょこれーと りんご みかん ばなな いちご すいか".split(" "),
+  "いろ":"あか あお きいろ みどり しろ くろ ちゃいろ むらさき ぴんく おれんじ はいいろ ぎんいろ きんいろ みずいろ こんいろ べーじゅ あいいろ ももいろ ふじいろ さくらいろ やまぶきいろ うぐいすいろ そらいろ あかねいろ すみれいろ ねずみいろ くりいろ あずきいろ れんがいろ だいだいいろ".split(" "),
+  "しょくぶつ":"さくら うめ もも ひまわり たんぽぽ すみれ あさがお ききょう なでしこ こすもす ばら ゆり あやめ すいせん らべんだー ぱんじー まつ すぎ ひのき けやき かえで いちょう やなぎ たけ ささ つばき あじさい りんご みかん ぶどう".split(" "),
+  "こんちゅう":"ちょう とんぼ せみ ばった こおろぎ すずむし かまきり かぶとむし くわがた てんとうむし はち あり くも ほたる あめんぼ みずすまし げんごろう たがめ けむし あおむし さなぎ いもむし はえ か かげろう かみきりむし たまむし こがねむし ぞうむし はんみょう".split(" ")
+};
+/* ================= 基本データ ================= */
+const SB_URL = 'https://dyclzavipuynrpaqaxje.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
+const $ = id => document.getElementById(id);
+const BASE_KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん".split("");
+const TILE_SET = [];
+BASE_KANA.forEach(c=>{TILE_SET.push(c,c);});
+["゛","゜","ー"].forEach(c=>{TILE_SET.push(c,c);});
+["ゃ","ゅ","ょ","っ"].forEach(c=>TILE_SET.push(c));
+TILE_SET.push("◯","◯"); // 104個
+const GOJUON = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんゃゅょっ゛゜ー◯";
+const DAKUTEN = {"か":"が","き":"ぎ","く":"ぐ","け":"げ","こ":"ご","さ":"ざ","し":"じ","す":"ず","せ":"ぜ","そ":"ぞ","た":"だ","ち":"ぢ","つ":"づ","て":"で","と":"ど","は":"ば","ひ":"び","ふ":"ぶ","へ":"べ","ほ":"ぼ"};
+const HANDAKUTEN = {"は":"ぱ","ひ":"ぴ","ふ":"ぷ","へ":"ぺ","ほ":"ぽ"};
+const UNDAKUTEN = {}; Object.keys(DAKUTEN).forEach(k=>UNDAKUTEN[DAKUTEN[k]]=[k,"゛"]);
+Object.keys(HANDAKUTEN).forEach(k=>UNDAKUTEN[HANDAKUTEN[k]]=[k,"゜"]);
+
+/* ことば（読み）→ 牌の列。例: がっこう → か゛っこう */
+function wordToTiles(word){
+  let out="";
+  for(const ch of word){ if(UNDAKUTEN[ch]) out+=UNDAKUTEN[ch].join(""); else out+=ch; }
+  return out;
+}
+/* 牌の列 → 読み（◯はそのまま） */
+function tilesToReading(seq){
+  let out="";
+  for(let i=0;i<seq.length;i++){
+    const c=seq[i], n=seq[i+1];
+    if(n==="゛" && DAKUTEN[c]){ out+=DAKUTEN[c]; i++; }
+    else if(n==="゜" && HANDAKUTEN[c]){ out+=HANDAKUTEN[c]; i++; }
+    else out+=c;
+  }
+  return out;
+}
+const DICT_WORDS = [...new Set((DICT_SRC+" "+Object.values(THEMES).flat().join(" ")).split(/\s+/)
+  .filter(w=>/^[ぁ-んー]+$/.test(w) && [...w].length>=2))];
+const DICT_SET = new Set(DICT_WORDS);
+const DICT_TILES = DICT_WORDS.map(w=>({word:w, seq:wordToTiles(w)}));
+const DICT_BY_LEN = {};
+DICT_TILES.forEach(d=>{ (DICT_BY_LEN[d.seq.length]=DICT_BY_LEN[d.seq.length]||[]).push(d); });
+
+/* 行（牌文字の列）の判定: ok / unknown（辞書なし）/ bad（不成立） */
+function judgeSeq(seq, approved){
+  const chars=[...seq];
+  const wilds=chars.filter(c=>c==="◯").length;
+  const effLen=chars.filter(c=>c!=="゛"&&c!=="゜").length; // 実質の文字数
+  if(chars.length===0) return {status:"bad",reason:"空"};
+  if(effLen<2) return {status:"bad",reason:"1文字のことばは作れません"};
+  if(wilds>1) return {status:"bad",reason:"◯は1つのことばに1つまで"};
+  if("゛゜ーゃゅょっ".includes(chars[0])) return {status:"bad",reason:"先頭に置けない牌です"};
+  for(let i=0;i<chars.length;i++){
+    const c=chars[i];
+    if(c==="゛"||c==="゜"){
+      const prev=chars[i-1];
+      if(prev==="◯") continue; // ◯が濁れる文字の代わり
+      const table = c==="゛"?DAKUTEN:HANDAKUTEN;
+      if(!table[prev]) return {status:"bad",reason:"゛゜の付け方が違います"};
+    }
+    if((c==="ゃ"||c==="ゅ"||c==="ょ") && i>0 && "あいうえおんっーゃゅょ゛゜".includes(chars[i-1]) && chars[i-1]!=="◯")
+      return {status:"bad",reason:"小さい文字の置き方が違います"};
+  }
+  if(approved && approved.includes(seq)) return {status:"ok",word:tilesToReading(seq)};
+  const cand=DICT_BY_LEN[chars.length]||[];
+  for(const d of cand){
+    let match=true;
+    for(let i=0;i<chars.length;i++){ if(chars[i]!=="◯" && chars[i]!==d.seq[i]){match=false;break;} }
+    if(match) return {status:"ok",word:d.word};
+  }
+  return {status:"unknown",word:tilesToReading(seq)};
+}
+
+/* ================= 状態 ================= */
+let G=null;            // ゲーム状態（オンラインではこれを同期）
+let ui={mode:"cpu",cpuCount:1,cpuLevel:"normal",localCount:2,
+        opt:{lastTwo:true,five:false,theme:false,timer:true},
+        selected:null, undoStack:[], turnStart:null, drawn:false,
+        timerLeft:60, timerId:null, busy:false, myId:null, roomCode:null,
+        pollId:null, lastVersion:-1, coverPending:false};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* スタート手牌は総人数で変わる（Umeda指定）: 2人=8枚、3人=7枚、4人=6枚 */
+function startHandSize(playerCount){ return playerCount<=2?8 : playerCount===3?7 : 6; }
+function newGameState(mode, playerDefs, opt){
+  const chars=shuffle([...TILE_SET]);
+  const tiles={}; chars.forEach((c,i)=>tiles["t"+i]=c);
+  const ids=chars.map((_,i)=>"t"+i);
+  const handSize=startHandSize(playerDefs.length);
+  const players=playerDefs.map(d=>({name:d.name,isCPU:!!d.isCPU,clientId:d.clientId||null,hand:ids.splice(0,handSize)}));
+  const themeKeys=Object.keys(THEMES);
+  return {mode, players, tiles, board:[], deck:ids, turn:0, phase:"play",
+    opt, theme: opt.theme? themeKeys[Math.floor(Math.random()*themeKeys.length)] : null,
+    log:["ゲームスタート！ "+players[0].name+" の番です"], winner:null, winReason:"",
+    approved:[], pendingApproval:null, passStreak:0, version:1, writer:ui.myId||"local"};
+}
+const seqOf = row => row.map(id=>G.tiles[id]).join("");
+const cur = () => G.players[G.turn];
+function snapshot(){ return JSON.stringify({board:G.board, hand:cur().hand}); }
+function restoreSnap(s){ const o=JSON.parse(s); G.board=o.board; cur().hand=o.hand; }
+function playedFromHandCount(){
+  if(!ui.turnStart) return 0;
+  const startHand=new Set(JSON.parse(ui.turnStart).hand);
+  let n=0; G.board.flat().forEach(id=>{if(startHand.has(id))n++;});
+  return n;
+}
+function boardTilesInHand(){
+  if(!ui.turnStart) return 0;
+  const startBoard=new Set(JSON.parse(ui.turnStart).board.flat());
+  return cur().hand.filter(id=>startBoard.has(id)).length;
+}
+function addLog(msg){ G.log.push(msg); if(G.log.length>60)G.log=G.log.slice(-60); }
+
+/* ================= CPU / ヒント探索 ================= */
+/* 手牌の牌文字リストから作れる辞書ことばを探す。mustUse: 必ず使う牌文字（場から抜いた牌など） */
+function findHandWords(handChars, mustUse){
+  const counts={}; handChars.forEach(c=>counts[c]=(counts[c]||0)+1);
+  const wild=counts["◯"]||0;
+  const results=[];
+  for(const d of DICT_TILES){
+    if(d.seq.length>handChars.length) continue;
+    if(mustUse && !d.seq.includes(mustUse)) continue;
+    const need={}; for(const c of d.seq) need[c]=(need[c]||0)+1;
+    let deficit=0, ok=true;
+    for(const c in need){ const have=counts[c]||0; if(need[c]>have) deficit+=need[c]-have; }
+    if(deficit<=wild) results.push({word:d.word,seq:d.seq,deficit});
+  }
+  return results;
+}
+/* 牌idの割り当て: seqに合う手牌id列を返す（◯で不足を補う） */
+function assignTiles(seq, handIds){
+  const pool=[...handIds], out=new Array(seq.length).fill(null);
+  for(let i=0;i<seq.length;i++){
+    const idx=pool.findIndex(id=>G.tiles[id]===seq[i]);
+    if(idx>=0){ out[i]=pool.splice(idx,1)[0]; }
+  }
+  for(let i=0;i<seq.length;i++){
+    if(!out[i]){
+      const idx=pool.findIndex(id=>G.tiles[id]==="◯");
+      if(idx<0) return null;
+      out[i]=pool.splice(idx,1)[0];
+    }
+  }
+  return out;
+}
+/* (b) 場の行に手牌1〜2枚を挿入して新しいことばにする手 */
+function findInsertions(handIds){
+  const handChars=handIds.map(id=>G.tiles[id]);
+  const results=[];
+  G.board.forEach((row,ri)=>{
+    const rowSeq=seqOf(row);
+    for(const add of [1,2]){
+      if(handIds.length<add) continue;
+      const cand=DICT_BY_LEN[rowSeq.length+add]||[];
+      for(const d of cand){
+        // rowSeqがd.seqの部分列か（◯は任意に一致）
+        let i=0; const pos=[];
+        for(let j=0;j<d.seq.length && i<rowSeq.length;j++){
+          if(rowSeq[i]==="◯"||rowSeq[i]===d.seq[j]){pos.push(j);i++;}
+        }
+        if(i<rowSeq.length) continue;
+        const extra=[]; for(let j=0;j<d.seq.length;j++) if(!pos.includes(j)) extra.push(d.seq[j]);
+        // extraを手牌でまかなえるか
+        const counts={}; handChars.forEach(c=>counts[c]=(counts[c]||0)+1);
+        let deficit=0; const need={}; extra.forEach(c=>need[c]=(need[c]||0)+1);
+        for(const c in need) if(need[c]>(counts[c]||0)) deficit+=need[c]-(counts[c]||0);
+        if(deficit<=(counts["◯"]||0)) results.push({rowIndex:ri,word:d.word,seq:d.seq,pos,add});
+      }
+    }
+  });
+  return results;
+}
+/* (c) 場の行から1枚抜いても残りが成立し、抜いた牌+手牌で新規ことばが作れる手 */
+function findSteals(handIds){
+  const results=[];
+  G.board.forEach((row,ri)=>{
+    if(row.length<3) return;
+    for(let k=0;k<row.length;k++){
+      const rest=row.filter((_,i)=>i!==k);
+      if(judgeSeq(seqOf(rest),G.approved).status!=="ok") continue;
+      const stolen=G.tiles[row[k]];
+      const handChars=handIds.map(id=>G.tiles[id]).concat([stolen]);
+      const words=findHandWords(handChars, stolen==="◯"?null:stolen)
+        .filter(w=>w.seq.length>=2);
+      // 抜いた牌を実際に使うことばだけ（◯抜き取りは任意使用で可）
+      words.forEach(w=>results.push({rowIndex:ri,tileIndex:k,word:w.word,seq:w.seq}));
+    }
+  });
+  return results;
+}
+/* ================= 音（WebAudio合成） ================= */
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+/* ================= ことば学習（ローカル＋みんなの辞書） =================
+   承認された辞書外ことばを学習する。ローカルは localStorage に保存して
+   次回以降も緑✓。対人・オンラインで相手が承認した語は Supabase の
+   kotoba_words（みんなの辞書）にも登録し、起動時に取得して合流する。
+   テーブル未作成・通信失敗時は静かにローカルのみで動作する。 */
+const BASE_DICT_SET=new Set(DICT_WORDS);
+const LEARN_KEY="kotobaLearnedWords";
+let learnedWords=[];   // この端末で学習した語
+let sharedWords=[];    // みんなの辞書から取得した語
+function validLearnWord(w){
+  return typeof w==="string" && /^[ぁ-んー゛゜]{2,8}$/.test(w) && !/^[゛゜ーゃゅょっ]/.test(w);
+}
+function addWordsToDict(words){
+  let added=0;
+  for(const w of words){
+    if(!validLearnWord(w)||DICT_SET.has(w)) continue;
+    DICT_SET.add(w); DICT_WORDS.push(w);
+    const d={word:w,seq:wordToTiles(w)};
+    DICT_TILES.push(d);
+    (DICT_BY_LEN[d.seq.length]=DICT_BY_LEN[d.seq.length]||[]).push(d);
+    added++;
+  }
+  return added;
+}
+function removeWordFromDict(w){
+  if(BASE_DICT_SET.has(w)||sharedWords.includes(w)) return; // 元辞書・共有語は残す
+  DICT_SET.delete(w);
+  const wi=DICT_WORDS.indexOf(w); if(wi>=0)DICT_WORDS.splice(wi,1);
+  const ti=DICT_TILES.findIndex(d=>d.word===w);
+  if(ti>=0){ const len=DICT_TILES[ti].seq.length; DICT_TILES.splice(ti,1);
+    const arr=DICT_BY_LEN[len]||[]; const bi=arr.findIndex(d=>d.word===w); if(bi>=0)arr.splice(bi,1); }
+}
+function saveLearned(){ store.set(LEARN_KEY,JSON.stringify(learnedWords)); }
+function loadLearned(){
+  try{
+    const arr=JSON.parse(store.get(LEARN_KEY)||"[]");
+    if(Array.isArray(arr)) learnedWords=[...new Set(arr.filter(validLearnWord))];
+  }catch(e){ learnedWords=[]; }
+  addWordsToDict(learnedWords);
+}
+function sbWordHeaders(extra){
+  return {apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",...(extra||{})};
+}
+function shareWords(words){
+  const fresh=words.filter(validLearnWord);
+  if(!fresh.length) return;
+  fetch(SB_URL+"/rest/v1/kotoba_words",{
+    method:"POST",
+    headers:sbWordHeaders({Prefer:"resolution=ignore-duplicates,return=minimal"}),
+    body:JSON.stringify(fresh.map(word=>({word})))
+  }).then(r=>{
+    if(r.ok){ fresh.forEach(w=>{ if(!sharedWords.includes(w))sharedWords.push(w); }); updateLearnedUI(); }
+  }).catch(()=>{}); // テーブル無し・失敗時は静かにローカルのみ
+}
+function fetchSharedWords(){
+  fetch(SB_URL+"/rest/v1/kotoba_words?select=word&limit=5000",{headers:sbWordHeaders()})
+    .then(r=>r.ok?r.json():null)
+    .then(rows=>{
+      if(!Array.isArray(rows)) return;
+      sharedWords=[...new Set(rows.map(r=>r&&r.word).filter(validLearnWord))];
+      addWordsToDict(sharedWords);
+      updateLearnedUI();
+    }).catch(()=>{}); // 失敗時はローカルのみで動作
+}
+/* 承認された読みを学習する。share=true ならみんなの辞書にも登録。
+   新しく学習した語の配列を返す。◯を含む読みは文字が特定できないので学習しない。 */
+function learnWords(readings,share){
+  const fresh=[];
+  for(const w of readings||[]){
+    if(!validLearnWord(w)) continue;
+    if(!learnedWords.includes(w)){ learnedWords.push(w); fresh.push(w); }
+  }
+  if(fresh.length){ saveLearned(); addWordsToDict(fresh); updateLearnedUI(); }
+  if(share) shareWords(readings||[]);
+  return fresh;
+}
+function deleteLearnedWord(w){
+  learnedWords=learnedWords.filter(x=>x!==w);
+  saveLearned(); removeWordFromDict(w);
+  updateLearnedUI(); renderLearnedList();
+}
+function updateLearnedUI(){
+  const el=$("learnedInfo"); if(!el) return;
+  el.textContent="📖 学習したことば "+learnedWords.length+"語"+
+    (sharedWords.length? "（みんなの辞書 "+sharedWords.length+"語）":"");
+}
+function renderLearnedList(){
+  const list=$("learnedList"), note=$("learnedNote");
+  note.textContent="この端末で学習したことばです。削除すると次から辞書にない扱いに戻ります。"+
+    (sharedWords.length? " みんなの辞書には "+sharedWords.length+"語が登録されています（そちらは削除できません）。":"");
+  if(!learnedWords.length){
+    list.innerHTML='<p style="text-align:center;color:#78909c">まだ学習したことばはありません。<br>辞書にないことばが認められると、ここに増えていきます。</p>';
+    return;
+  }
+  list.innerHTML="";
+  [...learnedWords].sort().forEach(w=>{
+    const row=document.createElement("div"); row.className="learnRow";
+    const span=document.createElement("span"); span.textContent=w;
+    const btn=document.createElement("button"); btn.textContent="削除";
+    btn.onclick=()=>deleteLearnedWord(w);
+    row.appendChild(span); row.appendChild(btn); list.appendChild(row);
+  });
+}
+loadLearned();
+let AC=null, bgmTimer=null, bgmStep=0, soundOn=store.get("kotobaSound")!=="off";
+function audio(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume(); return AC; }
+function tone(freq,dur,type,vol,when){
+  if(!soundOn) return;
+  try{
+    const ac=audio(), t=ac.currentTime+(when||0);
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.08,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.05);
+  }catch(e){}
+}
+/* 温かいマリンバ風・ヨナ抜き音階ののんびりBGM（考えるゲーム向け） */
+const MELODY=[523,0,587,659,0,587,523,440,392,0,440,523,587,0,523,0,440,0,523,587,659,0,784,659,587,523,587,440,523,0,0,0];
+const BASS=[131,0,0,0,175,0,0,0,147,0,0,0,196,0,0,0,131,0,0,0,175,0,0,0,147,0,196,0,131,0,0,0];
+function startBGM(){
+  stopBGM();
+  bgmTimer=setInterval(()=>{
+    if(!G||G.phase!=="play"){stopBGM();return;}
+    const m=MELODY[bgmStep%32], b=BASS[bgmStep%32];
+    if(m){ tone(m,0.42,"triangle",0.06); tone(m*2,0.18,"sine",0.018); }
+    if(b)tone(b,0.7,"sine",0.055);
+    bgmStep++;
+  },360);
+}
+function stopBGM(){ if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;} }
+function fanfare(win){
+  stopBGM();
+  if(win){ [523,659,784,1047].forEach((f,i)=>tone(f,0.5,"triangle",0.1,i*0.16)); }
+  else { [392,370,349,330].forEach((f,i)=>tone(f,0.55,"sine",0.08,i*0.22)); }
+}
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) stopBGM(); });
+window.addEventListener("pagehide",stopBGM);
+const seClick=()=>tone(880,0.07,"square",0.03);
+const sePick=()=>tone(1175,0.06,"sine",0.045);
+const sePlace=()=>{tone(392,0.08,"triangle",0.09);tone(784,0.1,"triangle",0.05,0.03);}; /* 木の牌を置く音 */
+const seValid=()=>{[784,988,1175].forEach((f,i)=>tone(f,0.22,"sine",0.055,i*0.07));}; /* ことば成立 */
+const seDraw=()=>{tone(523,0.09,"triangle",0.05);tone(659,0.09,"triangle",0.05,0.08);};
+const seConfirm=()=>{[523,659,784].forEach((f,i)=>tone(f,0.3,"triangle",0.07,i*0.09));};
+const seBad=()=>{tone(220,0.22,"sawtooth",0.045);tone(185,0.3,"sawtooth",0.04,0.12);};
+$("soundBtn").textContent=soundOn?"🔊":"🔇";
+$("soundBtn").onclick=()=>{ soundOn=!soundOn; store.set("kotobaSound",soundOn?"on":"off"); $("soundBtn").textContent=soundOn?"🔊":"🔇"; if(soundOn){audio();seClick(); if(G&&G.phase==="play")startBGM();} else stopBGM(); };
+$("copyCodeBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText("QAKRNR"); $("copyCodeBtn").textContent="コピー済み"; setTimeout(()=>$("copyCodeBtn").textContent="コピー",1500);}catch(e){} };
+
+/* ================= 描画 ================= */
+function isMyTurn(){
+  if(!G||G.phase!=="play"||G.pendingApproval) return false;
+  if(G.mode==="online") return cur().clientId===ui.myId;
+  return !cur().isCPU;
+}
+function tileEl(id, where){
+  const c=G.tiles[id];
+  const el=document.createElement("div");
+  el.className="tile"+("ゃゅょっ゛゜".includes(c)?" small":"")+(c==="◯"?" wild":"");
+  el.textContent=c; el.dataset.id=id; el.dataset.where=where;
+  if(ui.selected===id) el.classList.add("sel");
+  if(where==="board" && ui.turnStart && (G.mode!=="online"||isMyTurn()) && JSON.parse(ui.turnStart).hand.includes(id)) el.classList.add("fromHand");
+  return el;
+}
+function render(){
+  if(!G) return;
+  // players
+  const pb=$("playersBar"); pb.innerHTML="";
+  G.players.forEach((p,i)=>{
+    const d=document.createElement("div");
+    d.className="pchip"+(i===G.turn&&G.phase==="play"?" turn":"");
+    d.innerHTML="<b>"+escapeHtml(p.name)+(p.isCPU?" 🤖":"")+"</b><span class='cnt'>手牌 "+p.hand.length+"</span>";
+    pb.appendChild(d);
+  });
+  $("themeBanner").style.display=G.theme? "block":"none";
+  if(G.theme) $("themeBanner").textContent="🎲 テーマ："+G.theme+"（新規に作ると他の全員+1枚）";
+  // board
+  const board=$("board"); board.innerHTML="";
+  if(G.board.length===0){
+    const e=document.createElement("div"); e.id="boardEmpty";
+    e.innerHTML="場はまだ空っぽです。<br>手牌の牌をここへドラッグ（またはタップで選択→ここをタップ）して、ことばを作ろう！";
+    board.appendChild(e);
+  }
+  G.board.forEach((row,ri)=>{
+    const seq=seqOf(row), j=judgeSeq(seq,G.approved);
+    const r=document.createElement("div");
+    r.className="wrow "+j.status; r.dataset.row=ri;
+    const mark=document.createElement("div"); mark.className="rowMark";
+    mark.textContent=j.status==="ok"?"✓":(j.status==="unknown"?"？":"✕");
+    r.appendChild(mark);
+    row.forEach(id=>r.appendChild(tileEl(id,"board")));
+    const w=document.createElement("span"); w.className="rowWord";
+    w.textContent=j.status==="ok"?j.word:(j.status==="unknown"?"辞書にない":"");
+    r.appendChild(w);
+    board.appendChild(r);
+  });
+  // rack: 自分の手牌（オンライン/CPU戦は自分の分、同じスマホは手番の人）
+  let rackPlayer=cur();
+  if(G.mode==="online") rackPlayer=G.players.find(p=>p.clientId===ui.myId)||cur();
+  else if(G.mode==="cpu") rackPlayer=G.players[0];
+  $("rackWho").textContent=rackPlayer.name+" の手牌（"+rackPlayer.hand.length+"枚）";
+  $("deckInfo").textContent="山："+G.deck.length+"枚";
+  const rack=$("rack"); rack.innerHTML="";
+  rackPlayer.hand.forEach(id=>rack.appendChild(tileEl(id,"hand")));
+  if(rackPlayer.hand.length===0) rack.innerHTML="<span style='color:#efebe9;font-size:13px'>手牌なし</span>";
+  $("log").innerHTML=G.log.slice(-3).map(escapeHtml).join("<br>");
+  $("log").scrollTop=9999;
+  updateButtons();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function allRowsOk(){ return G.board.every(r=>judgeSeq(seqOf(r),G.approved).status==="ok"); }
+function unknownRows(){ return G.board.filter(r=>judgeSeq(seqOf(r),G.approved).status==="unknown"); }
+function badRows(){ return G.board.filter(r=>judgeSeq(seqOf(r),G.approved).status==="bad"); }
+function updateButtons(){
+  const mine=isMyTurn()&&!ui.busy;
+  $("arrangeBtn").disabled=!mine;
+  $("sortHandBtn").disabled=!mine;
+  $("hintBtn").disabled=!mine;
+  $("drawBtn").disabled=!mine||ui.drawn||G.deck.length===0;
+  $("drawBtn").style.display=ui.drawn?"none":"";
+  $("passBtn").style.display=(mine&&(ui.drawn||G.deck.length===0))?"":"none";
+  const canConfirm=mine&&playedFromHandCount()>=1&&boardTilesInHand()===0&&badRows().length===0&&G.board.length>0;
+  $("confirmBtn").disabled=!canConfirm;
+  $("confirmBtn").textContent=unknownRows().length? "✔ 確認してもらう":"✔ ターン終了";
+  $("timerNum").textContent=(G&&G.opt.timer&&G.phase==="play")? ui.timerLeft : "--";
+  $("timerNum").className=ui.timerLeft<=10?"warn":"";
+  $("timerBar").style.width=(G&&G.opt.timer? Math.max(0,ui.timerLeft/60*100):100)+"%";
+}
+function showMsg(title,text){ $("msgTitle").textContent=title; $("msgText").textContent=text; $("msgOverlay").classList.add("on"); }
+$("msgOkBtn").onclick=()=>$("msgOverlay").classList.remove("on");
+/* ================= 牌の移動（アレンジ） ================= */
+function pushUndo(){ ui.undoStack.push(snapshot()); if(ui.undoStack.length>80)ui.undoStack.shift(); }
+function locateTile(id){
+  const hi=cur().hand.indexOf(id);
+  if(hi>=0) return {where:"hand",index:hi};
+  for(let r=0;r<G.board.length;r++){ const i=G.board[r].indexOf(id); if(i>=0) return {where:"board",row:r,index:i}; }
+  return null;
+}
+/* target: {type:"row",row,index} | {type:"newRow"} | {type:"hand"} */
+function moveTile(id,target){
+  const loc=locateTile(id); if(!loc) return false;
+  const targetRowArr = target.type==="row"? G.board[target.row] : null;
+  if(loc.where==="board" && target.type==="row" && G.board[loc.row]===targetRowArr && loc.index===target.index) return false;
+  pushUndo();
+  // 取り除く
+  if(loc.where==="hand") cur().hand.splice(loc.index,1);
+  else { G.board[loc.row].splice(loc.index,1); }
+  // 置く
+  if(target.type==="hand"){ cur().hand.push(id); }
+  else if(target.type==="newRow"){ G.board.push([id]); }
+  else {
+    let idx=target.index;
+    if(loc.where==="board" && G.board[loc.row]===targetRowArr && loc.index<idx) idx--;
+    targetRowArr.splice(Math.max(0,Math.min(idx,targetRowArr.length)),0,id);
+  }
+  G.board=G.board.filter(r=>r.length>0);
+  ui.selected=null; sePlace();
+  if(target.type==="row"&&judgeSeq(seqOf(targetRowArr),G.approved).status==="ok") seValid();
+  if(target.type==="newRow"){} render();
+  if(G.mode==="online") syncState(); // アレンジを相手にも見せる
+  return true;
+}
+$("arrangeBtn").onclick=()=>{
+  pushUndo();
+  G.board.sort((a,b)=> b.length-a.length || seqOf(a).localeCompare(seqOf(b),"ja"));
+  seClick(); render();
+};
+$("sortHandBtn").onclick=()=>{
+  pushUndo();
+  cur().hand.sort((a,b)=>GOJUON.indexOf(G.tiles[a])-GOJUON.indexOf(G.tiles[b]));
+  seClick(); render();
+};
+
+/* ---- ドラッグ＆タップ ---- */
+let drag=null, justDraggedAt=0;
+function rowInsertIndex(rowEl,x){
+  const tiles=[...rowEl.querySelectorAll(".tile")];
+  for(let i=0;i<tiles.length;i++){
+    const r=tiles[i].getBoundingClientRect();
+    if(x<r.left+r.width/2) return i;
+  }
+  return tiles.length;
+}
+function clearPreview(){
+  document.querySelectorAll(".insertBar").forEach(e=>e.remove());
+  document.querySelectorAll(".dropTarget").forEach(e=>e.classList.remove("dropTarget"));
+}
+function dropTargetAt(x,y){
+  const el=document.elementFromPoint(x,y);
+  if(!el) return null;
+  const rack=el.closest("#rack");
+  if(rack) return {type:"hand",el:rack};
+  const row=el.closest(".wrow");
+  if(row) return {type:"row",row:+row.dataset.row,index:rowInsertIndex(row,x),el:row};
+  if(el.closest("#board")) return {type:"newRow",el:$("board")};
+  return null;
+}
+document.addEventListener("pointerdown",e=>{
+  const t=e.target.closest(".tile");
+  if(!t||!isMyTurn()||ui.busy) return;
+  drag={id:t.dataset.id,sx:e.clientX,sy:e.clientY,moved:false,clone:null}; sePick();
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag) return;
+  const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+  if(!drag.moved && Math.hypot(dx,dy)>9){
+    drag.moved=true;
+    const src=document.querySelector('.tile[data-id="'+drag.id+'"]');
+    if(src){ drag.clone=src.cloneNode(true); drag.clone.id="dragClone"; document.body.appendChild(drag.clone); }
+  }
+  if(drag.moved&&drag.clone){
+    drag.clone.style.left=(e.clientX-20)+"px"; drag.clone.style.top=(e.clientY-26)+"px";
+    clearPreview();
+    const dt=dropTargetAt(e.clientX,e.clientY);
+    if(dt){
+      dt.el.classList.add("dropTarget");
+      if(dt.type==="row"){
+        const bar=document.createElement("div"); bar.className="insertBar";
+        const tiles=[...dt.el.querySelectorAll(".tile")];
+        if(dt.index<tiles.length) dt.el.insertBefore(bar,tiles[dt.index]);
+        else dt.el.insertBefore(bar,dt.el.querySelector(".rowWord"));
+      }
+    }
+  }
+});
+document.addEventListener("pointerup",e=>{
+  if(!drag) return;
+  const d=drag; drag=null;
+  if(d.clone) d.clone.remove();
+  clearPreview();
+  if(d.moved){
+    justDraggedAt=Date.now();
+    const dt=dropTargetAt(e.clientX,e.clientY);
+    if(dt) moveTile(d.id,dt);
+    return;
+  }
+  // タップ: 選択トグル
+  ui.selected = (ui.selected===d.id)? null : d.id;
+  seClick(); render();
+});
+document.addEventListener("click",e=>{
+  if(!ui.selected||!isMyTurn()||ui.busy) return;
+  if(Date.now()-justDraggedAt<250) return;
+  if(e.target.closest(".tile")||e.target.closest("button")) return;
+  const dt=dropTargetAt(e.clientX,e.clientY);
+  if(dt) moveTile(ui.selected,dt);
+});
+/* ================= ターン進行 ================= */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function startTimer(){
+  stopTimer();
+  if(!G.opt.timer) { updateButtons(); return; }
+  ui.timerId=setInterval(()=>{
+    if(!G||G.phase!=="play"||G.pendingApproval||ui.coverPending) return;
+    if(G.mode==="online"&&!isMyTurn()) return;
+    if(cur().isCPU) return;
+    ui.timerLeft--;
+    if(ui.timerLeft<=10&&ui.timerLeft>0) tone(1047,0.08,"square",0.035);
+    updateButtons();
+    if(ui.timerLeft<=0){ stopTimer(); timeoutTurn(); }
+  },1000);
+}
+function stopTimer(){ if(ui.timerId){clearInterval(ui.timerId);ui.timerId=null;} }
+function beginTurn(){
+  ui.turnStart=snapshot(); ui.undoStack=[]; ui.drawn=false; ui.selected=null;
+  ui.timerLeft=60; ui.activeTurnCount=G.turnCount||0;
+  render();
+  if(G.phase!=="play") return;
+  if(cur().isCPU){ stopTimer(); updateButtons(); setTimeout(cpuTurn,900); }
+  else startTimer();
+}
+function afterTurnAdvance(){
+  G.turnCount=(G.turnCount||0)+1;
+  if(G.mode==="online"){ syncState(); render(); if(isMyTurn()&&G.phase==="play") beginTurn(); return; }
+  if(G.phase!=="play"){ render(); return; }
+  if(G.mode==="local"&&!cur().isCPU){
+    ui.coverPending=true; stopTimer(); render();
+    $("coverName").textContent=cur().name;
+    $("coverOverlay").classList.add("on");
+    return;
+  }
+  beginTurn();
+}
+$("coverOkBtn").onclick=()=>{ $("coverOverlay").classList.remove("on"); ui.coverPending=false; beginTurn(); };
+
+function newRowSeqs(startSeqs){
+  const rest=[...startSeqs], out=[];
+  G.board.forEach(r=>{ const s=seqOf(r); const i=rest.indexOf(s); if(i>=0)rest.splice(i,1); else out.push(s); });
+  return out;
+}
+function applyBonuses(startSeqs){
+  const fresh=newRowSeqs(startSeqs);
+  let bonus=0; const reasons=[];
+  if(G.opt.five && fresh.some(s=>[...s].length>=5)){ bonus++; reasons.push("5枚以上のことば"); }
+  if(G.opt.theme && G.theme && fresh.some(s=>THEMES[G.theme].includes(judgeSeq(s,G.approved).word))){ bonus++; reasons.push("テーマ「"+G.theme+"」のことば"); }
+  if(bonus>0){
+    G.players.forEach((p,i)=>{
+      if(i===G.turn) return;
+      for(let k=0;k<bonus&&G.deck.length;k++) p.hand.push(G.deck.pop());
+    });
+    addLog("🎉 "+reasons.join("＋")+"！ 他の全員が山から"+bonus+"枚追加");
+    tone(784,0.2,"triangle",0.08); tone(1047,0.3,"triangle",0.08,0.12);
+  }
+}
+function endGame(winnerIdx,reason){
+  G.phase="over"; G.winner=winnerIdx; G.winReason=reason;
+  stopTimer(); stopBGM();
+  const w=G.players[winnerIdx];
+  addLog("🏆 "+w.name+" の勝ち！");
+  const iWon = G.mode==="cpu"? winnerIdx===0 : (G.mode==="online"? w.clientId===ui.myId : true);
+  fanfare(iWon);
+  render(); showResult();
+  if(G.mode==="online") syncState();
+}
+function showResult(){
+  const w=G.players[G.winner];
+  $("resultTitle").textContent="🏆 "+w.name+" の勝ち！";
+  $("resultText").textContent=G.winReason+"\n"+G.players.map(p=>p.name+"：手牌"+p.hand.length+"枚").join("　");
+  $("againBtn").style.display=(G.mode==="online"&&G.hostId!==ui.myId)?"none":"";
+  $("resultOverlay").classList.add("on");
+}
+/* ターン確定（played=手牌から出した枚数, startSeqs=手番開始時の場） */
+function finalizeTurn(played,startSeqs){
+  stopTimer();
+  if(cur().hand.length===0 && (!G.opt.lastTwo || played>=2)){
+    endGame(G.turn, cur().name+" が手牌を全部なくしました！");
+    return;
+  }
+  applyBonuses(startSeqs||[]);
+  if(played>0) G.passStreak=0; else G.passStreak=(G.passStreak||0)+1;
+  if(G.deck.length===0 && G.passStreak>=G.players.length){
+    let best=0; G.players.forEach((p,i)=>{ if(p.hand.length<G.players[best].hand.length)best=i; });
+    endGame(best,"山が尽きて誰も出せなくなりました。手牌が一番少ない人の勝ちです。");
+    return;
+  }
+  G.turn=(G.turn+1)%G.players.length;
+  if(G.opt.theme && G.turn===0){
+    const keys=Object.keys(THEMES);
+    G.theme=keys[Math.floor(Math.random()*keys.length)];
+    addLog("🎲 新しいテーマ："+G.theme);
+  }
+  addLog("次は "+cur().name+" の番です");
+  afterTurnAdvance();
+}
+function timeoutTurn(){
+  if(!G||G.phase!=="play") return;
+  seBad();
+  const startSeqs=ui.turnStart? JSON.parse(ui.turnStart).board.map(r=>r.map(id=>G.tiles[id]).join("")) : [];
+  const okRows=[], taken=[];
+  G.board.forEach(r=>{
+    if(judgeSeq(seqOf(r),G.approved).status==="ok") okRows.push(r);
+    else taken.push(...r);
+  });
+  G.board=okRows;
+  taken.forEach(id=>{ if(!cur().hand.includes(id)) cur().hand.push(id); });
+  const played=playedFromHandCount();
+  addLog("⏰ 時間切れ！ "+cur().name+" はことばにならなかった牌"+taken.length+"枚を引き取りました");
+  if(cur().hand.length===0 && G.opt.lastTwo && played<2){
+    for(let k=0;k<2&&G.deck.length;k++) cur().hand.push(G.deck.pop());
+    addLog("最後は2文字以上出して上がるルールのため、山から2枚引きました");
+  }
+  ui.selected=null; render();
+  finalizeTurn(played,startSeqs);
+}
+$("drawBtn").onclick=()=>{
+  if(!isMyTurn()||ui.drawn||G.deck.length===0) return;
+  const id=G.deck.pop();
+  cur().hand.push(id); ui.drawn=true; ui.undoStack=[];
+  const start=JSON.parse(ui.turnStart);
+  if(!start.hand.includes(id)) start.hand.push(id);
+  ui.turnStart=JSON.stringify(start);
+  addLog(cur().name+" が山から1枚引きました");
+  seDraw(); render();
+  if(G.mode==="online") syncState();
+};
+$("passBtn").onclick=()=>{
+  if(!isMyTurn()) return;
+  const start=JSON.parse(ui.turnStart);
+  const startSeqs=start.board.map(r=>r.map(id=>G.tiles[id]).join("")).sort();
+  const nowSeqs=G.board.map(r=>seqOf(r)).sort();
+  if(playedFromHandCount()>0||boardTilesInHand()>0||JSON.stringify(startSeqs)!==JSON.stringify(nowSeqs)){
+    showMsg("パスできません","アレンジした場は自動では戻りません。ことばを成立させて確定するか、時間切れで不成立の牌を引き取ってください。");
+    return;
+  }
+  addLog(cur().name+" はパスしました");
+  finalizeTurn(0,startSeqs);
+};
+$("confirmBtn").onclick=()=>{
+  if(!isMyTurn()) return;
+  const played=playedFromHandCount();
+  const startSeqs=JSON.parse(ui.turnStart).board.map(r=>r.map(id=>G.tiles[id]).join(""));
+  if(cur().hand.length===0 && G.opt.lastTwo && played<2){
+    showMsg("上がれません","最後は2文字以上を手牌から出して上がるルールです。手牌からもう1枚以上出せる形に直すか、山から引いてください。");
+    return;
+  }
+  const unknown=unknownRows();
+  if(unknown.length===0){
+    addLog(cur().name+" が"+played+"枚出しました");
+    seConfirm(); finalizeTurn(played,startSeqs); return;
+  }
+  // 辞書にないことば → 承認フロー
+  const seqs=unknown.map(r=>seqOf(r));
+  G.pendingApproval={by:G.turn,seqs,readings:seqs.map(s=>tilesToReading(s)),played,startSeqs};
+  if(G.mode==="online"){ syncState(); render(); checkApprovalUI(); }
+  else { render(); checkApprovalUI(); }
+};
+function checkApprovalUI(){
+  const pa=G&&G.pendingApproval;
+  if(!pa){ $("approvalOverlay").classList.remove("on"); return; }
+  const byName=G.players[pa.by].name;
+  let text, canJudge=true;
+  if(G.mode==="cpu"){
+    text="「"+pa.readings.join("」「")+"」は辞書にありません。\nことばとして認めますか？（自己申告）";
+  }else if(G.mode==="local"){
+    text=byName+" が「"+pa.readings.join("」「")+"」を出しました。辞書にないことばです。\n相手の人は認めますか？";
+  }else if(pa.by===G.players.findIndex(p=>p.clientId===ui.myId)){
+    text="「"+pa.readings.join("」「")+"」の確認を相手に待っています…";
+    canJudge=false;
+  }else{
+    text=byName+" が「"+pa.readings.join("」「")+"」を出しました。辞書にないことばです。認めますか？";
+  }
+  $("approvalText").textContent=text;
+  $("approveOkBtn").style.display=canJudge?"":"none";
+  $("approveNgBtn").style.display=canJudge?"":"none";
+  $("approvalOverlay").classList.add("on");
+}
+$("approveOkBtn").onclick=()=>{
+  const pa=G.pendingApproval; if(!pa) return;
+  pa.seqs.forEach(s=>{ if(!G.approved.includes(s))G.approved.push(s); });
+  G.pendingApproval=null;
+  $("approvalOverlay").classList.remove("on");
+  addLog("👍 「"+pa.readings.join("」「")+"」が認められました");
+  // 学習: CPU戦の自己申告はローカルのみ、対人・オンラインの相手承認はみんなの辞書にも登録
+  const fresh=learnWords(pa.readings,G.mode!=="cpu");
+  if(fresh.length) addLog("📖 「"+fresh.join("」「")+"」を学習しました。次から緑✓です");
+  finalizeTurn(pa.played,pa.startSeqs);
+};
+$("approveNgBtn").onclick=()=>{
+  const pa=G.pendingApproval; if(!pa) return;
+  G.pendingApproval=null;
+  $("approvalOverlay").classList.remove("on");
+  addLog("🙅 「"+pa.readings.join("」「")+"」は認められませんでした。直してください");
+  seBad(); render();
+  if(G.mode==="online") syncState();
+};
+$("hintBtn").onclick=()=>{
+  if(!isMyTurn()) return;
+  const handChars=cur().hand.map(id=>G.tiles[id]);
+  const words=findHandWords(handChars).sort((a,b)=>b.seq.length-a.seq.length).slice(0,5);
+  const ins=findInsertions(cur().hand).slice(0,3);
+  let text="";
+  if(words.length) text+="手牌から作れることば：\n"+words.map(w=>"・「"+w.word+"」").join("\n")+"\n";
+  if(ins.length) text+="場のことばに入れられます：\n"+ins.map(x=>"・「"+tilesToReading(seqOf(G.board[x.rowIndex]))+"」→「"+x.word+"」").join("\n")+"\n";
+  if(!text) text="今の手牌では作れることばが見つかりません。\n場の組み替えを考えるか、山から引いてみましょう。";
+  text+="\n（辞書にないことばでも、相手が認めれば出せます）";
+  showMsg("💡 ヒント",text);
+};
+/* ================= CPU ================= */
+async function cpuTurn(){
+  if(!G||G.phase!=="play"||!cur().isCPU||ui.busy) return;
+  ui.busy=true; render();
+  const level=ui.cpuLevel;
+  const startSeqs=G.board.map(r=>seqOf(r));
+  let played=0, moves=0, drew=false;
+  const maxMoves=level==="easy"?1:(level==="normal"?3:6);
+  await sleep(700);
+  while(moves<maxMoves && cur().hand.length>0){
+    const handIds=[...cur().hand];
+    const handChars=handIds.map(id=>G.tiles[id]);
+    const cands=[];
+    // (a) 手牌から新規ことば
+    findHandWords(handChars).forEach(w=>{
+      let score=level==="easy"? (10-w.seq.length)+Math.random()*3 : w.seq.length*2-w.deficit+Math.random();
+      cands.push({type:"a",seq:w.seq,word:w.word,score,gain:w.seq.length});
+    });
+    // (b) 場への挿入
+    if(level!=="easy") findInsertions(handIds).forEach(x=>{
+      cands.push({type:"b",...x,score:x.add*2+0.5+Math.random(),gain:x.add});
+    });
+    // (c) 場から抜いて新規ことば
+    if(level==="hard") findSteals(handIds).forEach(x=>{
+      cands.push({type:"c",...x,score:(x.seq.length-1)*2+1+Math.random(),gain:x.seq.length-1});
+    });
+    // 上がりルール: 手牌が空になるのに合計2枚未満の出し方は避ける
+    const legal=cands.filter(c=>!(cur().hand.length-c.gain===0 && G.opt.lastTwo && played+c.gain<2));
+    if(legal.length===0) break;
+    legal.sort((a,b)=>b.score-a.score);
+    const m=legal[0];
+    if(m.type==="a"){
+      const ids=assignTiles(m.seq,cur().hand); if(!ids) break;
+      ids.forEach(id=>cur().hand.splice(cur().hand.indexOf(id),1));
+      G.board.push(ids); played+=ids.length;
+      addLog("🤖 "+cur().name+" が「"+m.word+"」を出しました");
+    }else if(m.type==="b"){
+      const row=G.board[m.rowIndex];
+      const extraSeq=[...m.seq].filter((_,j)=>!m.pos.includes(j)).join("");
+      const extraIds=assignTiles(extraSeq,cur().hand); if(!extraIds) break;
+      extraIds.forEach(id=>cur().hand.splice(cur().hand.indexOf(id),1));
+      const newRow=[]; let ei=0, ri2=0;
+      for(let j=0;j<m.seq.length;j++) newRow.push(m.pos.includes(j)? row[ri2++] : extraIds[ei++]);
+      G.board[m.rowIndex]=newRow; played+=extraIds.length;
+      addLog("🤖 "+cur().name+" が場のことばを「"+m.word+"」に組み替えました");
+    }else{
+      const row=G.board[m.rowIndex], stolenId=row[m.tileIndex];
+      const rest=row.filter((_,i)=>i!==m.tileIndex);
+      const ids=assignTiles(m.seq,[...cur().hand,stolenId]); if(!ids) break;
+      if(!ids.includes(stolenId)){
+        const k=ids.findIndex(id=>G.tiles[id]===G.tiles[stolenId]);
+        if(k>=0) ids[k]=stolenId;
+      }
+      ids.forEach(id=>{ const i=cur().hand.indexOf(id); if(i>=0)cur().hand.splice(i,1); });
+      G.board[m.rowIndex]=rest; G.board.push(ids);
+      played+=ids.length-1;
+      addLog("🤖 "+cur().name+" が場から牌を抜いて「"+m.word+"」を作りました");
+    }
+    moves++; sePlace(); render();
+    await sleep(850);
+    if(cur().hand.length===0) break;
+  }
+  if(played===0 && G.deck.length>0){
+    cur().hand.push(G.deck.pop()); drew=true;
+    addLog("🤖 "+cur().name+" が山から1枚引きました");
+    render(); await sleep(700);
+    // 引いた後にもう一度だけ探す
+    const handChars=cur().hand.map(id=>G.tiles[id]);
+    const words=findHandWords(handChars)
+      .filter(w=>!(cur().hand.length-w.seq.length===0&&G.opt.lastTwo&&w.seq.length<2))
+      .sort((a,b)=>b.seq.length-a.seq.length);
+    if(words.length && level!=="easy" || (words.length && words[0].seq.length<=3)){
+      const w=words[0], ids=assignTiles(w.seq,cur().hand);
+      if(ids){
+        ids.forEach(id=>cur().hand.splice(cur().hand.indexOf(id),1));
+        G.board.push(ids); played+=ids.length;
+        addLog("🤖 "+cur().name+" が「"+w.word+"」を出しました");
+        sePlace(); render(); await sleep(700);
+      }
+    }
+  }
+  if(played===0) addLog("🤖 "+cur().name+" はパスしました");
+  ui.busy=false;
+  finalizeTurn(played,startSeqs);
+}
+/* ================= タイトル / 開始 ================= */
+function segWire(id,fn){
+  $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    $(id).querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel"); fn(b); seClick();
+  });
+}
+segWire("modeSeg",b=>{
+  ui.mode=b.dataset.mode;
+  $("cpuOpts").style.display=ui.mode==="cpu"?"":"none";
+  $("localOpts").style.display=ui.mode==="local"?"":"none";
+  $("onlineOpts").style.display=ui.mode==="online"?"":"none";
+  $("startBtn").style.display=ui.mode==="online"?"none":"";
+});
+segWire("cpuCountSeg",b=>ui.cpuCount=+b.dataset.n);
+segWire("cpuLevelSeg",b=>ui.cpuLevel=b.dataset.lv);
+segWire("localCountSeg",b=>ui.localCount=+b.dataset.n);
+[["optLastTwo","lastTwo"],["optFive","five"],["optTheme","theme"],["optTimer","timer"]].forEach(([id,key])=>{
+  $(id).onclick=()=>{ ui.opt[key]=!ui.opt[key]; $(id).classList.toggle("on",ui.opt[key]); seClick(); };
+});
+$("rulesBtn").onclick=()=>$("rulesOverlay").classList.add("on");
+$("rulesCloseBtn").onclick=()=>$("rulesOverlay").classList.remove("on");
+$("learnedBtn").onclick=()=>{ renderLearnedList(); $("learnedOverlay").classList.add("on"); };
+$("learnedCloseBtn").onclick=()=>$("learnedOverlay").classList.remove("on");
+function showScreen(name){
+  $("titleScreen").classList.toggle("on",name==="title");
+  $("gameScreen").classList.toggle("on",name==="game");
+}
+function startGame(state){
+  G=state; G.turnCount=G.turnCount||0;
+  $("resultOverlay").classList.remove("on");
+  showScreen("game");
+  audio(); startBGM();
+  beginTurn();
+}
+$("startBtn").onclick=()=>{
+  let defs;
+  if(ui.mode==="cpu"){
+    defs=[{name:"あなた"}];
+    for(let i=0;i<ui.cpuCount;i++) defs.push({name:"CPU"+(i+1),isCPU:true});
+  }else{
+    defs=[]; for(let i=0;i<ui.localCount;i++) defs.push({name:(i+1)+"P"});
+  }
+  startGame(newGameState(ui.mode,defs,{...ui.opt}));
+};
+$("againBtn").onclick=()=>{
+  $("resultOverlay").classList.remove("on");
+  if(G.mode==="online"){
+    const defs=G.players.map(p=>({name:p.name,clientId:p.clientId}));
+    const st=newGameState("online",defs,G.opt); st.hostId=G.hostId; st.version=G.version||1;
+    G=st; syncState(); showScreen("game"); startBGM(); beginTurn();
+  }else{
+    const defs=G.players.map(p=>({name:p.name,isCPU:p.isCPU}));
+    startGame(newGameState(G.mode,defs,G.opt));
+  }
+};
+$("toTitleBtn").onclick=()=>{
+  stopBGM(); stopTimer(); stopPolling();
+  $("resultOverlay").classList.remove("on");
+  G=null; showScreen("title");
+};
+
+/* ================= オンライン ================= */
+function sbHeaders(){ return {apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"}; }
+ui.myId=store.get("kotobaClientId");
+if(!ui.myId){ ui.myId="c"+Math.random().toString(36).slice(2,10); store.set("kotobaClientId",ui.myId); }
+async function sbReq(path,opts){
+  const r=await fetch(SB_URL+path,{headers:sbHeaders(),...(opts||{})});
+  const text=await r.text();
+  let data=null; try{data=JSON.parse(text);}catch(e){}
+  if(!r.ok){
+    const missing=/kotoba_rooms|42P01|PGRST205|does not exist|Could not find the table/i.test(text);
+    throw new Error(missing?
+      "オンライン用のテーブル（kotoba_rooms）がまだ作られていません。\nSupabaseで schema.sql を実行してから、もう一度お試しください。":
+      "通信エラー（"+r.status+"）: "+text.slice(0,160));
+  }
+  return data;
+}
+async function fetchRoom(code){
+  const rows=await sbReq("/rest/v1/kotoba_rooms?code=eq."+code+"&select=*");
+  return rows&&rows[0]? rows[0] : null;
+}
+function syncState(){
+  if(!G||G.mode!=="online"||!ui.roomCode) return;
+  G.version=(G.version||1)+1; G.writer=ui.myId; ui.lastVersion=G.version;
+  sbReq("/rest/v1/kotoba_rooms?code=eq."+ui.roomCode,{
+    method:"PATCH",headers:{...sbHeaders(),Prefer:"return=minimal"},
+    body:JSON.stringify({state:G,updated_at:new Date().toISOString()})
+  }).catch(e=>{ addLog("⚠ 同期エラー: "+e.message); render(); });
+}
+function stopPolling(){ if(ui.pollId){clearInterval(ui.pollId);ui.pollId=null;} }
+function startPolling(){
+  stopPolling();
+  ui.pollId=setInterval(async()=>{
+    if(!ui.roomCode) return;
+    try{
+      const room=await fetchRoom(ui.roomCode);
+      if(room) applyRemote(room.state);
+    }catch(e){ /* 一時的な失敗は次回に任せる */ }
+  },1500);
+}
+function applyRemote(state){
+  if(!state||(state.version||0)<=ui.lastVersion) return;
+  const wasPending=!!(G&&G.pendingApproval);
+  const prevApproved=(G&&G.approved)?[...G.approved]:[];
+  G=state; ui.lastVersion=G.version||0;
+  // オンラインで相手が承認してくれた語は、出した側の端末でも学習する
+  // （みんなの辞書への登録は承認した側が行うので、ここでは共有しない）
+  if(wasPending&&!G.pendingApproval&&Array.isArray(G.approved)){
+    const freshSeqs=G.approved.filter(s=>!prevApproved.includes(s));
+    if(freshSeqs.length) learnWords(freshSeqs.map(s=>tilesToReading(s)),false);
+  }
+  if(G.phase==="lobby"){ showLobby(); return; }
+  $("lobbyOverlay").classList.remove("on");
+  showScreen("game");
+  if(G.phase==="over"){ stopTimer(); stopBGM(); render(); showResult(); checkApprovalUI(); return; }
+  if(!bgmTimer) startBGM();
+  checkApprovalUI();
+  if(isMyTurn() && ui.activeTurnCount!==(G.turnCount||0) && !G.pendingApproval){
+    beginTurn();
+  }else{
+    if(wasPending&&!G.pendingApproval&&isMyTurn()){ /* NGで戻ってきた: 手番再開 */ }
+    render();
+  }
+}
+function showLobby(){
+  $("lobbyCode").textContent=ui.roomCode;
+  $("inviteLink").textContent=location.origin+location.pathname+"?room="+ui.roomCode;
+  $("memberList").innerHTML=G.players.map((p,i)=>
+    (i+1)+". "+escapeHtml(p.name)+(p.clientId===G.hostId?"（部屋主）":"")+(p.clientId===ui.myId?" ←あなた":"")
+  ).join("<br>");
+  const isHost=G.hostId===ui.myId;
+  $("lobbyStartBtn").disabled=!isHost||G.players.length<2;
+  $("lobbyStartBtn").textContent=isHost?
+    (G.players.length<2?"友だちの参加を待っています…":"▶ ゲームスタート（"+G.players.length+"人）"):
+    "部屋主のスタートを待っています…";
+  $("lobbyOverlay").classList.add("on");
+}
+$("createRoomBtn").onclick=async()=>{
+  $("onlineErr").textContent="";
+  const name=($("myName").value.trim()||"あなた").slice(0,10);
+  try{
+    for(let tries=0;tries<8;tries++){
+      const code=String(100+Math.floor(Math.random()*900));
+      if(await fetchRoom(code)) continue;
+      ui.roomCode=code;
+      G={mode:"online",phase:"lobby",hostId:ui.myId,version:1,writer:ui.myId,
+         players:[{name,clientId:ui.myId,hand:[]}],board:[],deck:[],tiles:{},turn:0,
+         opt:{...ui.opt},theme:null,log:[],approved:[],pendingApproval:null,turnCount:0};
+      ui.lastVersion=1;
+      await sbReq("/rest/v1/kotoba_rooms",{method:"POST",headers:{...sbHeaders(),Prefer:"return=minimal"},
+        body:JSON.stringify({code,state:G})});
+      showLobby(); startPolling(); return;
+    }
+    $("onlineErr").textContent="部屋コードが作れませんでした。もう一度お試しください。";
+  }catch(e){ $("onlineErr").textContent=e.message; }
+};
+async function joinRoom(code){
+  $("onlineErr").textContent="";
+  if(!/^[1-9][0-9][0-9]$/.test(code)){ $("onlineErr").textContent="3桁の部屋コード（100〜999）を入れてください。"; return; }
+  const name=($("myName").value.trim()||"あなた").slice(0,10);
+  try{
+    const room=await fetchRoom(code);
+    if(!room){ $("onlineErr").textContent="部屋 "+code+" が見つかりません。コードを確認してください。"; return; }
+    ui.roomCode=code; G=room.state; ui.lastVersion=G.version||0;
+    const me=G.players.find(p=>p.clientId===ui.myId);
+    if(!me){
+      if(G.phase!=="lobby"){ $("onlineErr").textContent="この部屋はもうゲームが始まっています。"; return; }
+      if(G.players.length>=4){ $("onlineErr").textContent="この部屋は満員（4人）です。"; return; }
+      G.players.push({name,clientId:ui.myId,hand:[]});
+      syncState();
+    }
+    if(G.phase==="lobby"){ showLobby(); }
+    else{ showScreen("game"); audio(); startBGM(); render(); checkApprovalUI(); if(isMyTurn())beginTurn(); }
+    startPolling();
+  }catch(e){ $("onlineErr").textContent=e.message; }
+}
+$("joinRoomBtn").onclick=()=>joinRoom($("joinCode").value.trim());
+$("lobbyStartBtn").onclick=()=>{
+  if(G.hostId!==ui.myId||G.players.length<2) return;
+  const defs=G.players.map(p=>({name:p.name,clientId:p.clientId}));
+  const st=newGameState("online",defs,{...ui.opt});
+  st.hostId=ui.myId; st.version=G.version||1;
+  G=st; $("lobbyOverlay").classList.remove("on");
+  showScreen("game"); audio(); startBGM();
+  syncState(); beginTurn();
+};
+$("lobbyLeaveBtn").onclick=()=>{
+  stopPolling(); ui.roomCode=null; G=null;
+  $("lobbyOverlay").classList.remove("on"); showScreen("title");
+};
+
+/* ================= 初期化 ================= */
+(function init(){
+  updateLearnedUI();
+  fetchSharedWords(); // みんなの辞書を取得（失敗時はローカルのみ）
+  const params=new URLSearchParams(location.search);
+  const room=params.get("room");
+  if(room&&/^[1-9][0-9][0-9]$/.test(room)){
+    document.querySelector('#modeSeg button[data-mode="online"]').click();
+    $("joinCode").value=room;
+    $("onlineErr").textContent="部屋 "+room+" への招待です。なまえを入れて「部屋に入る」を押してください。";
+  }
+  fetch(SB_URL+"/rest/v1/rpc/app_hit",{
+    method:"POST",headers:sbHeaders(),body:JSON.stringify({p_app:"kotoba-asobi"})
+  }).then(r=>r.json()).then(n=>{
+    if(typeof n==="number") $("playCount").textContent="これまで "+n+" 回遊ばれました";
+  }).catch(()=>{});
+})();
+</script>
+</body>
+</html>
