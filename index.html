@@ -271,14 +271,14 @@ body.dragging{touch-action:none}
     「がっこう」は「か・゛・っ・こ・う」の5枚で作ります。◯は文字1つの代わり（゛゜ー小さい文字の代わりも可）ですが、1つのことばに1つまで。1文字のことばは作れません。
     <h4>自分の番</h4>
     手牌からことばを作って場に出します（何文字でもOK）。場のことばを自由に組み替えてもかまいません。例えば「さかな」から「か」を抜いて「さな」…とはならないので、抜いた後も全部ことばになっている必要があります。
-    出せないときは山から1枚引きます。引いた牌でことばができればすぐ出せます。出せなければパスです。
+    出せないときは山から1枚引きます。引いた牌でことばができればすぐ出せます。出せなければパスです。何も出さずにパスするときも、山から1枚引いて手番終了です（この手番ですでに山から引いていれば、追加では引きません）。
     <h4>操作</h4>
     牌をドラッグして、行の好きな位置・空きスペース（新しい行）・手牌ラックへ動かせます。タップで牌を選んで、置きたい場所をタップしてもOK。
     行の色は判定です：<b style="color:#2e7d32">緑✓＝ことば成立</b>、<b style="color:#f9a825">黄？＝辞書にないことば</b>（相手が認めればOK）、<b style="color:#c62828">赤＝不成立</b>。
     認められた辞書にないことばは学習して、次からは緑✓になります。対人・オンラインで相手が認めたことばは「みんなの辞書」にも登録され、他の人のゲームでも使えるようになります（CPU戦の自己申告は自分の端末だけの学習です）。学習したことばはタイトル画面の「📖 学習したことば」から確認・削除できます。<br>辞書の一部は JMdict（Electronic Dictionary Research and Development Group, CC BY-SA 4.0）の常用語をもとにしています。
     「戻す」ボタンはありません。アレンジは自動で無かったことにはできないので、時間切れのときはことばにならなかった牌を全部手牌に引き取ります。場にあった牌を手牌に取り込んだままターンは終われません。
     <h4>持ち時間</h4>
-    1人1分（設定でOFF可）。時間切れのとき、成立している行は場に残り、ことばにならなかった牌は手牌に引き取ります。
+    1人1分（設定でOFF可）。時間切れのとき、成立している行は場に残り、ことばにならなかった牌は手牌に引き取ります。何も出さずに時間切れになったら、山から1枚引いて手番終了です。
     <h4>勝ち</h4>
     手牌を全部なくした人の勝ち。山が尽きて誰も出せなくなったら、手牌が一番少ない人の勝ちです。
     <h4>任意ルール</h4>
@@ -1147,7 +1147,7 @@ function updateButtons(){
   $("hintBtn").disabled=!mine;
   $("drawBtn").disabled=!mine||ui.drawn||G.deck.length===0;
   $("drawBtn").style.display=ui.drawn?"none":"";
-  $("passBtn").style.display=(mine&&(ui.drawn||G.deck.length===0))?"":"none";
+  $("passBtn").style.display=mine?"":"none";
   const canConfirm=mine&&playedFromHandCount()>=1&&boardTilesInHand()===0&&badRows().length===0&&G.board.length>0;
   $("confirmBtn").disabled=!canConfirm;
   $("confirmBtn").textContent=unknownRows().length? "✔ 確認してもらう":"✔ ターン終了";
@@ -1418,10 +1418,20 @@ function timeoutTurn(){
     if(judgeSeq(seqOf(r),G.approved).status==="ok") okRows.push(r);
     else taken.push(...r);
   });
+  const played=playedFromHandCount();
+  // 何もせず時間切れ（手牌から出さず、場も崩さず、山からも引いていない）→ 山から1枚引いて終了
+  const nowSeqs=G.board.map(r=>seqOf(r)).sort();
+  const didNothing = played===0 && boardTilesInHand()===0 && !ui.drawn
+    && JSON.stringify([...startSeqs].sort())===JSON.stringify(nowSeqs);
   G.board=okRows;
   taken.forEach(id=>{ if(!cur().hand.includes(id)) cur().hand.push(id); });
-  const played=playedFromHandCount();
-  addLog("⏰ 時間切れ！ "+cur().name+" はことばにならなかった牌"+taken.length+"枚を引き取りました");
+  if(didNothing){
+    if(G.deck.length){ cur().hand.push(G.deck.pop()); seDraw();
+      addLog("⏰ 時間切れ！ "+cur().name+" は何も出さなかったので山から1枚引きました"); }
+    else addLog("⏰ 時間切れ！ "+cur().name+" は何も出さず、山も空なのでそのまま終了です");
+  }else{
+    addLog("⏰ 時間切れ！ "+cur().name+" はことばにならなかった牌"+taken.length+"枚を引き取りました");
+  }
   if(cur().hand.length===0 && G.opt.lastTwo && played<2){
     for(let k=0;k<2&&G.deck.length;k++) cur().hand.push(G.deck.pop());
     addLog("最後は2文字以上出して上がるルールのため、山から2枚引きました");
@@ -1449,7 +1459,16 @@ $("passBtn").onclick=()=>{
     showMsg("パスできません","アレンジした場は自動では戻りません。ことばを成立させて確定するか、時間切れで不成立の牌を引き取ってください。");
     return;
   }
-  addLog(cur().name+" はパスしました");
+  // パスも時間切れと揃える：何も出さずに終わるなら山から1枚（既に引いていれば二重に引かない）
+  if(!ui.drawn && G.deck.length){
+    cur().hand.push(G.deck.pop()); ui.drawn=true; seDraw();
+    addLog(cur().name+" はパスして山から1枚引きました");
+  }else if(!ui.drawn){
+    addLog(cur().name+" はパスしました（山は空です）");
+  }else{
+    addLog(cur().name+" はパスしました");
+  }
+  render();
   finalizeTurn(0,startSeqs);
 };
 $("confirmBtn").onclick=()=>{
