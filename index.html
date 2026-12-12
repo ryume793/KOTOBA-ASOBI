@@ -52,6 +52,9 @@ input[type=text]{width:100%;padding:11px;border:2px solid #c8e6c9;border-radius:
 .onlineRow input{flex:1;text-align:center;letter-spacing:4px;font-weight:800}
 .onlineRow button{flex:none;padding:0 16px;margin-top:6px;border:none;border-radius:10px;background:#2e7d32;color:#fff;font-weight:800;font-size:15px}
 .err{color:#c62828;font-size:13px;margin-top:8px;min-height:16px;white-space:pre-wrap}
+.inviteBanner{display:none;background:#e8f5e9;border:2px solid #81c784;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:800;color:#1b5e20;text-align:center;margin-bottom:8px}
+.shareRow{display:flex;gap:8px;margin-top:10px}
+.shareRow button{flex:1;margin-top:0}
 /* ---------- game ---------- */
 #topbar{display:flex;align-items:center;gap:6px;padding:8px 10px 4px}
 #playersBar{display:flex;gap:6px;flex:1;overflow-x:auto;padding-bottom:2px}
@@ -157,6 +160,7 @@ body.dragging{touch-action:none}
         </span></div>
     </div>
     <div id="onlineOpts" style="display:none">
+      <div class="inviteBanner" id="inviteBanner"></div>
       <label style="font-size:13px;font-weight:700">なまえ</label>
       <input type="text" id="myName" maxlength="10" placeholder="なまえを入れてね">
       <button class="bigbtn" id="createRoomBtn">部屋を作る（3桁コード）</button>
@@ -236,10 +240,15 @@ body.dragging{touch-action:none}
 
 <!-- lobby -->
 <div class="overlay" id="lobbyOverlay"><div class="panel">
-  <h2>オンライン部屋</h2>
+  <h2 id="lobbyTitle">オンライン部屋</h2>
   <div class="lobbyCode" id="lobbyCode">---</div>
-  <p style="text-align:center;font-size:13px">この3桁コードを友だちに教えてね<br><span id="inviteLink" style="word-break:break-all;color:#2e7d32"></span></p>
-  <div class="memberList" id="memberList"></div>
+  <p style="text-align:center;font-size:13px;margin:4px 0">この3桁コードか、招待リンクを友だちに送ってね<br><span id="inviteLink" style="word-break:break-all;color:#2e7d32"></span></p>
+  <div class="shareRow">
+    <button class="subbtn" id="copyInviteBtn">🔗 招待リンクをコピー</button>
+    <button class="subbtn" id="shareInviteBtn">📤 共有する</button>
+  </div>
+  <div class="memberList" id="memberList" style="margin-top:10px"></div>
+  <p style="text-align:center;font-size:12px;color:#78909c;margin:8px 0 0">部屋は無操作15分で無効になります（待機・対戦中は自動で延命されます）</p>
   <button class="bigbtn" id="lobbyStartBtn">▶ ゲームスタート</button>
   <button class="subbtn" id="lobbyLeaveBtn">部屋を出る</button>
   <div class="err" id="lobbyErr"></div>
@@ -854,8 +863,8 @@ let G=null;            // ゲーム状態（オンラインではこれを同期
 let ui={mode:"cpu",cpuCount:1,cpuLevel:"normal",localCount:2,
         opt:{lastTwo:true,five:false,theme:false,timer:true},
         selected:null, undoStack:[], turnStart:null, drawn:false,
-        timerLeft:60, timerId:null, busy:false, myId:null, roomCode:null,
-        pollId:null, lastVersion:-1, coverPending:false};
+        timerLeft:60, timerId:null, busy:false, myId:null, roomCode:null, roomToken:null,
+        pollId:null, heartbeatId:null, lastVersion:-1, coverPending:false};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* スタート手牌は総人数で変わる（Umeda指定）: 2人=8枚、3人=7枚、4人=6枚 */
 function startHandSize(playerCount){ return playerCount<=2?8 : playerCount===3?7 : 6; }
@@ -1425,8 +1434,19 @@ function endGame(winnerIdx,reason){
 function showResult(){
   const w=G.players[G.winner];
   $("resultTitle").textContent="🏆 "+w.name+" の勝ち！";
-  $("resultText").textContent=G.winReason+"\n"+G.players.map(p=>p.name+"：手牌"+p.hand.length+"枚").join("　");
-  $("againBtn").style.display=(G.mode==="online"&&G.hostId!==ui.myId)?"none":"";
+  let text=G.winReason+"\n"+G.players.map(p=>p.name+"：手牌"+p.hand.length+"枚"+(p.left?"（退室）":"")).join("　");
+  if(G.mode==="online"&&G.hostId!==ui.myId) text+="\n部屋主が再戦を選ぶと、もう一度始まります。";
+  $("resultText").textContent=text;
+  const isHost=G.mode!=="online"||G.hostId===ui.myId;
+  $("againBtn").style.display=isHost?"":"none";
+  if(G.mode==="online"){
+    const remaining=G.players.filter(p=>!p.left).length;
+    $("againBtn").textContent=remaining>=2?"もう一度あそぶ（再戦）":"待機画面へ戻る（友だちを招待）";
+    $("toTitleBtn").textContent=G.hostId===ui.myId?"退室する（部屋を閉じる）":"退室する";
+  }else{
+    $("againBtn").textContent="もう一度あそぶ";
+    $("toTitleBtn").textContent="タイトルへ戻る";
+  }
   $("resultOverlay").classList.add("on");
 }
 /* ターン確定（played=手牌から出した枚数, startSeqs=手番開始時の場） */
@@ -1722,8 +1742,19 @@ $("startBtn").onclick=()=>{
 $("againBtn").onclick=()=>{
   $("resultOverlay").classList.remove("on");
   if(G.mode==="online"){
-    const defs=G.players.map(p=>({name:p.name,clientId:p.clientId}));
-    const st=newGameState("online",defs,G.opt); st.hostId=G.hostId; st.version=G.version||1;
+    const remaining=G.players.filter(p=>!p.left);
+    if(remaining.length<2){
+      // 相手が退室済み: 同じ部屋の待機画面に戻って招待し直せるようにする
+      G={mode:"online",phase:"lobby",hostId:G.hostId,hostName:G.hostName,roomId:G.roomId,
+         version:G.version||1,writer:ui.myId,
+         players:remaining.map(p=>({name:p.name,clientId:p.clientId,hand:[]})),
+         board:[],deck:[],tiles:{},turn:0,opt:{...G.opt},theme:null,log:[],approved:[],
+         pendingApproval:null,turnCount:0};
+      syncState(); showLobby(); return;
+    }
+    const defs=remaining.map(p=>({name:p.name,clientId:p.clientId}));
+    const st=newGameState("online",defs,G.opt);
+    st.hostId=G.hostId; st.hostName=G.hostName; st.roomId=G.roomId; st.version=G.version||1;
     G=st; syncState(); showScreen("game"); startBGM(); beginTurn();
   }else{
     const defs=G.players.map(p=>({name:p.name,isCPU:p.isCPU}));
@@ -1731,7 +1762,8 @@ $("againBtn").onclick=()=>{
   }
 };
 $("toTitleBtn").onclick=()=>{
-  stopBGM(); stopTimer(); stopPolling();
+  if(G&&G.mode==="online"&&ui.roomCode){ leaveOnlineRoom(); return; }
+  stopBGM(); stopTimer(); stopPolling(); stopHeartbeat();
   $("resultOverlay").classList.remove("on");
   G=null; showScreen("title");
 };
@@ -1752,18 +1784,65 @@ async function sbReq(path,opts){
   }
   return data;
 }
+/* ---- 部屋の有効期限: 無操作15分で無効化（統一仕様） ----
+   判定は既存カラム updated_at（＋state.lastActiveAt の新しい方）で行う。
+   待機・対戦中はハートビート（60秒ごとに updated_at 更新）で延命するので、
+   開いている部屋が対戦中に切れることはない。タブを閉じる等で更新が
+   15分止まった部屋は期限切れとなり、入室できず、コードは再利用される。 */
+const ROOM_TTL_MS=15*60*1000;
+const HEARTBEAT_MS=60*1000;
+function roomLastActiveMs(room){
+  if(!room) return 0;
+  const col=Date.parse(room.updated_at||"");
+  const st=room.state&&typeof room.state.lastActiveAt==="number"?room.state.lastActiveAt:0;
+  return Math.max(isNaN(col)?0:col, st||0);
+}
+function isRoomExpired(room,now){
+  const last=roomLastActiveMs(room);
+  return !last || (now||Date.now())-last>=ROOM_TTL_MS;
+}
+function hostNameOf(state){
+  if(!state) return "部屋主";
+  if(state.hostName) return state.hostName;
+  const host=(state.players||[]).find(p=>p.clientId===state.hostId);
+  return host?host.name:"部屋主";
+}
+function inviteLink(){
+  return location.origin+location.pathname+"?room="+ui.roomCode+
+    "&host="+encodeURIComponent(hostNameOf(G));
+}
+/* 自分の部屋だけを指すフィルタ。期限切れでコードが再利用された後に
+   古いクライアントが新しい部屋を上書きしないよう roomId でも絞る。 */
+function roomFilter(){
+  return "/rest/v1/kotoba_rooms?code=eq."+ui.roomCode+
+    (ui.roomToken?"&state-%3E%3EroomId=eq."+encodeURIComponent(ui.roomToken):"");
+}
 async function fetchRoom(code){
   const rows=await sbReq("/rest/v1/kotoba_rooms?code=eq."+code+"&select=*");
   return rows&&rows[0]? rows[0] : null;
 }
 function syncState(){
   if(!G||G.mode!=="online"||!ui.roomCode) return;
-  G.version=(G.version||1)+1; G.writer=ui.myId; ui.lastVersion=G.version;
-  sbReq("/rest/v1/kotoba_rooms?code=eq."+ui.roomCode,{
-    method:"PATCH",headers:{...sbHeaders(),Prefer:"return=minimal"},
+  G.version=(G.version||1)+1; G.writer=ui.myId; G.lastActiveAt=Date.now(); ui.lastVersion=G.version;
+  sbReq(roomFilter(),{
+    method:"PATCH",headers:{...sbHeaders(),Prefer:"return=minimal"},keepalive:true,
     body:JSON.stringify({state:G,updated_at:new Date().toISOString()})
   }).catch(e=>{ addLog("⚠ 同期エラー: "+e.message); render(); });
 }
+/* ハートビート: updated_at だけを更新して部屋を延命する（versionは上げない） */
+function sendHeartbeat(){
+  if(!ui.roomCode) return;
+  sbReq(roomFilter(),{
+    method:"PATCH",headers:{...sbHeaders(),Prefer:"return=minimal"},
+    body:JSON.stringify({updated_at:new Date().toISOString()})
+  }).catch(()=>{ /* 次の周期で再試行 */ });
+}
+function startHeartbeat(){
+  stopHeartbeat();
+  sendHeartbeat();
+  ui.heartbeatId=setInterval(sendHeartbeat,HEARTBEAT_MS);
+}
+function stopHeartbeat(){ if(ui.heartbeatId){clearInterval(ui.heartbeatId);ui.heartbeatId=null;} }
 function stopPolling(){ if(ui.pollId){clearInterval(ui.pollId);ui.pollId=null;} }
 function startPolling(){
   stopPolling();
@@ -1771,12 +1850,52 @@ function startPolling(){
     if(!ui.roomCode) return;
     try{
       const room=await fetchRoom(ui.roomCode);
-      if(room) applyRemote(room.state);
+      if(!ui.roomCode) return;
+      if(!room){
+        exitOnlineToTitle("部屋が閉じられました（部屋主が退室しました）。新しい部屋を作るか、別のコードで入ってください。");
+        return;
+      }
+      if(ui.roomToken && room.state && room.state.roomId!==ui.roomToken){
+        exitOnlineToTitle("この部屋は有効期限（無操作15分）が切れて終了しました。新しい部屋を作るか、招待リンクをもらい直してください。");
+        return;
+      }
+      applyRemote(room.state);
     }catch(e){ /* 一時的な失敗は次回に任せる */ }
   },1500);
 }
+function exitOnlineToTitle(msg){
+  stopPolling(); stopHeartbeat(); stopTimer(); stopBGM();
+  $("lobbyOverlay").classList.remove("on");
+  $("resultOverlay").classList.remove("on");
+  $("approvalOverlay").classList.remove("on");
+  $("inviteBanner").style.display="none";
+  ui.roomCode=null; ui.roomToken=null; G=null;
+  showScreen("title");
+  $("onlineErr").textContent=msg||"";
+}
+/* 退室: 部屋主は部屋を閉じる（行を削除）。ゲストは待機中なら参加者から外れ、
+   対戦終了後なら left を付けて再戦メンバーから外れる。 */
+function leaveOnlineRoom(){
+  const wasHost=!!(G&&G.hostId===ui.myId);
+  try{
+    if(wasHost){
+      sbReq(roomFilter(),{method:"DELETE",headers:{...sbHeaders(),Prefer:"return=minimal"},keepalive:true})
+        .catch(()=>{});
+    }else if(G){
+      if(G.phase==="lobby") G.players=G.players.filter(p=>p.clientId!==ui.myId);
+      else{ const me=G.players.find(p=>p.clientId===ui.myId); if(me) me.left=true; }
+      syncState();
+    }
+  }catch(e){ /* ローカルでは必ず抜ける */ }
+  exitOnlineToTitle(wasHost?"部屋を閉じました。":"部屋を出ました。");
+}
 function applyRemote(state){
   if(!state||(state.version||0)<=ui.lastVersion) return;
+  if(Array.isArray(state.players)&&state.players.length&&
+     !state.players.some(p=>p.clientId===ui.myId)){
+    exitOnlineToTitle("部屋への参加が競合しました。もう一度「部屋に入る」を押してください。");
+    return;
+  }
   const wasPending=!!(G&&G.pendingApproval);
   const prevApproved=(G&&G.approved)?[...G.approved]:[];
   G=state; ui.lastVersion=G.version||0;
@@ -1800,8 +1919,9 @@ function applyRemote(state){
   }
 }
 function showLobby(){
+  $("lobbyTitle").textContent=hostNameOf(G)+"さんの部屋";
   $("lobbyCode").textContent=ui.roomCode;
-  $("inviteLink").textContent=location.origin+location.pathname+"?room="+ui.roomCode;
+  $("inviteLink").textContent=inviteLink();
   $("memberList").innerHTML=G.players.map((p,i)=>
     (i+1)+". "+escapeHtml(p.name)+(p.clientId===G.hostId?"（部屋主）":"")+(p.clientId===ui.myId?" ←あなた":"")
   ).join("<br>");
@@ -1810,23 +1930,73 @@ function showLobby(){
   $("lobbyStartBtn").textContent=isHost?
     (G.players.length<2?"友だちの参加を待っています…":"▶ ゲームスタート（"+G.players.length+"人）"):
     "部屋主のスタートを待っています…";
+  $("lobbyLeaveBtn").textContent=isHost?"部屋を閉じて出る":"部屋を出る";
   $("lobbyOverlay").classList.add("on");
 }
+async function copyInviteLink(){
+  const link=inviteLink();
+  let ok=false;
+  try{ await navigator.clipboard.writeText(link); ok=true; }catch(e){}
+  if(!ok){
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=link; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      ok=document.execCommand("copy"); ta.remove();
+    }catch(e){}
+  }
+  const el=$("lobbyErr");
+  el.style.color=ok?"#2e7d32":"#c62828";
+  el.textContent=ok?"招待リンクをコピーしました。友だちに送ってね。":
+    "コピーできませんでした。リンクを長押ししてコピーしてください。";
+}
+$("copyInviteBtn").onclick=copyInviteLink;
+$("shareInviteBtn").onclick=async()=>{
+  const link=inviteLink();
+  if(navigator.share){
+    try{
+      await navigator.share({title:"ことば◯そび",
+        text:hostNameOf(G)+"さんの部屋（コード "+ui.roomCode+"）で対戦しよう！",url:link});
+      return;
+    }catch(e){ if(e&&e.name==="AbortError") return; }
+  }
+  copyInviteLink();
+};
 $("createRoomBtn").onclick=async()=>{
   $("onlineErr").textContent="";
   const name=($("myName").value.trim()||"あなた").slice(0,10);
+  store.set("kotobaMyName",name);
+  const roomId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   try{
-    for(let tries=0;tries<8;tries++){
+    for(let tries=0;tries<20;tries++){
       const code=String(100+Math.floor(Math.random()*900));
-      if(await fetchRoom(code)) continue;
-      ui.roomCode=code;
-      G={mode:"online",phase:"lobby",hostId:ui.myId,version:1,writer:ui.myId,
+      const existing=await fetchRoom(code);
+      const state={mode:"online",phase:"lobby",hostId:ui.myId,hostName:name,roomId,
+         version:1,writer:ui.myId,lastActiveAt:Date.now(),
          players:[{name,clientId:ui.myId,hand:[]}],board:[],deck:[],tiles:{},turn:0,
          opt:{...ui.opt},theme:null,log:[],approved:[],pendingApproval:null,turnCount:0};
-      ui.lastVersion=1;
-      await sbReq("/rest/v1/kotoba_rooms",{method:"POST",headers:{...sbHeaders(),Prefer:"return=minimal"},
-        body:JSON.stringify({code,state:G})});
-      showLobby(); startPolling(); return;
+      const body=JSON.stringify({code,state,updated_at:new Date().toISOString()});
+      if(!existing){
+        try{
+          await sbReq("/rest/v1/kotoba_rooms",{method:"POST",
+            headers:{...sbHeaders(),Prefer:"return=minimal"},body});
+        }catch(e){
+          if(/409|duplicate|23505/i.test(e.message)) continue; // 同時作成と衝突→次のコードへ
+          throw e;
+        }
+      }else if(isRoomExpired(existing)){
+        // 期限切れ部屋を上書き再利用。更新時刻が古いままの場合だけ成功する
+        // 条件付きPATCHなので、直前に延命された部屋を奪うことはない。
+        const cutoff=new Date(Date.now()-ROOM_TTL_MS).toISOString();
+        const rows=await sbReq("/rest/v1/kotoba_rooms?code=eq."+code+
+          "&updated_at=lt."+encodeURIComponent(cutoff),
+          {method:"PATCH",headers:{...sbHeaders(),Prefer:"return=representation"},body});
+        if(!rows||!rows.length) continue;
+      }else{
+        continue; // 有効な部屋が使っているコード
+      }
+      ui.roomCode=code; ui.roomToken=roomId; G=state; ui.lastVersion=1;
+      showLobby(); startPolling(); startHeartbeat(); return;
     }
     $("onlineErr").textContent="部屋コードが作れませんでした。もう一度お試しください。";
   }catch(e){ $("onlineErr").textContent=e.message; }
@@ -1835,47 +2005,67 @@ async function joinRoom(code){
   $("onlineErr").textContent="";
   if(!/^[1-9][0-9][0-9]$/.test(code)){ $("onlineErr").textContent="3桁の部屋コード（100〜999）を入れてください。"; return; }
   const name=($("myName").value.trim()||"あなた").slice(0,10);
+  store.set("kotobaMyName",name);
   try{
     const room=await fetchRoom(code);
     if(!room){ $("onlineErr").textContent="部屋 "+code+" が見つかりません。コードを確認してください。"; return; }
-    ui.roomCode=code; G=room.state; ui.lastVersion=G.version||0;
-    const me=G.players.find(p=>p.clientId===ui.myId);
+    if(isRoomExpired(room)){
+      $("onlineErr").textContent="部屋 "+code+" は期限切れです（無操作15分で無効）。部屋を作った人に、新しい招待リンクをもらってください。";
+      return;
+    }
+    const state=room.state;
+    const me=(state.players||[]).find(p=>p.clientId===ui.myId);
     if(!me){
-      if(G.phase!=="lobby"){ $("onlineErr").textContent="この部屋はもうゲームが始まっています。"; return; }
-      if(G.players.length>=4){ $("onlineErr").textContent="この部屋は満員（4人）です。"; return; }
+      if(state.phase==="play"){ $("onlineErr").textContent="この部屋はもう対戦中です。終わるまで待つか、別の部屋に入ってください。"; return; }
+      if(state.phase!=="lobby"){ $("onlineErr").textContent="この対戦は終わっています。部屋主が再戦・待機に戻したら入室できます。"; return; }
+      if(state.players.filter(p=>!p.left).length>=4){ $("onlineErr").textContent="この部屋は満員（4人）です。"; return; }
+    }
+    ui.roomCode=code; ui.roomToken=state.roomId||null; G=state; ui.lastVersion=G.version||0;
+    if(!me){
       G.players.push({name,clientId:ui.myId,hand:[]});
       syncState();
+    }else{
+      let changed=false;
+      if(me.left){ delete me.left; changed=true; }
+      if(G.phase==="lobby"&&me.name!==name){ me.name=name; changed=true; }
+      if(changed) syncState();
     }
     if(G.phase==="lobby"){ showLobby(); }
     else{ showScreen("game"); audio(); startBGM(); render(); checkApprovalUI(); if(isMyTurn())beginTurn(); }
-    startPolling();
+    startPolling(); startHeartbeat();
   }catch(e){ $("onlineErr").textContent=e.message; }
 }
 $("joinRoomBtn").onclick=()=>joinRoom($("joinCode").value.trim());
 $("lobbyStartBtn").onclick=()=>{
   if(G.hostId!==ui.myId||G.players.length<2) return;
-  const defs=G.players.map(p=>({name:p.name,clientId:p.clientId}));
+  const defs=G.players.filter(p=>!p.left).map(p=>({name:p.name,clientId:p.clientId}));
+  if(defs.length<2) return;
   const st=newGameState("online",defs,{...ui.opt});
-  st.hostId=ui.myId; st.version=G.version||1;
+  st.hostId=ui.myId; st.hostName=G.hostName; st.roomId=G.roomId; st.version=G.version||1;
   G=st; $("lobbyOverlay").classList.remove("on");
   showScreen("game"); audio(); startBGM();
   syncState(); beginTurn();
 };
-$("lobbyLeaveBtn").onclick=()=>{
-  stopPolling(); ui.roomCode=null; G=null;
-  $("lobbyOverlay").classList.remove("on"); showScreen("title");
-};
+$("lobbyLeaveBtn").onclick=()=>leaveOnlineRoom();
 
 /* ================= 初期化 ================= */
 (function init(){
   updateLearnedUI();
   fetchSharedWords(); // みんなの辞書を取得（失敗時はローカルのみ）
+  const savedName=store.get("kotobaMyName");
+  if(savedName) $("myName").value=savedName.slice(0,10);
   const params=new URLSearchParams(location.search);
   const room=params.get("room");
   if(room&&/^[1-9][0-9][0-9]$/.test(room)){
     document.querySelector('#modeSeg button[data-mode="online"]').click();
     $("joinCode").value=room;
-    $("onlineErr").textContent="部屋 "+room+" への招待です。なまえを入れて「部屋に入る」を押してください。";
+    const host=(params.get("host")||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,10);
+    const banner=$("inviteBanner");
+    banner.textContent=host?("🎮 "+host+"さんの部屋（"+room+"）への招待です"):
+      ("🎮 部屋 "+room+" への招待です");
+    banner.style.display="block";
+    $("onlineErr").textContent="なまえを入れて「部屋に入る」を押してください。";
+    if(!$("myName").value) $("myName").focus();
   }
   fetch(SB_URL+"/rest/v1/rpc/app_hit",{
     method:"POST",headers:sbHeaders(),body:JSON.stringify({p_app:"kotoba-asobi"})
